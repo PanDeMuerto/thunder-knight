@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.2.0 (2026-12-06): back to 1.0.0, with a smoother run, the flag and fewer ads
+
+Built on 1.0.0, which kept players longer than 1.1.0 on Poki (4m 17s against 3m 52s).
+
+- **The hero runs smoothly:** his upper body no longer snaps and twists every second; he holds his aim steadily while
+  running in any direction.
+- **Walk up to the flag to start the next wave.** After a wave, Rosie's truck is shown first; once you've shopped (or
+  after a few seconds), a gold ring round Queen Ada's flag, a gold marker over it, footprints, an arrow at the screen's
+  edge and a small "Go to the flag" lead you there, and reaching the flag starts the wave. Enter still does it on a
+  keyboard. In Battle 1 the shop closes by itself after your first purchase.
+- **Fewer ads:** an interstitial now comes once every four battles, between battles, and never when a wave starts.
+- Fixed: a battering ram could be left standing with no one pushing it, bullet-proof and still counted, so its wave
+  never ended (Battle 12 onward). Now it's abandoned as soon as its last pusher falls.
+
+## 1.1.0 (2026-11-25): tested on Poki and set aside
+
+- Walk to a pad in front of the flag to start a wave, fewer ads, a different look for each of the first five battles,
+  the smoother run, Reset progress. Players stayed less long than in 1.0.0, so 1.2.0 starts again from 1.0.0 (1.1.0
+  is kept on the `release/1.1.0` branch).
+
 ## 1.0.0 (2026-11-16): the release candidate (M12)
 
 - The first full release for Poki: all twenty battles, the ending, Last Stand, eleven languages. Nothing in the game

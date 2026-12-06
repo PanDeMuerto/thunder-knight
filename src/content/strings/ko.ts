@@ -18,6 +18,7 @@ export const KO: Record<StringKey, string> = {
   sentryGun: '센트리 건',
   nextWave: '다음 웨이브',
   goTruck: '트럭으로 가기',
+  goFlag: '깃발로 가세요',
   buy: '구매',
   downCaptain: '대장을 쓰러뜨려!',
   stepAside: '비켜!',

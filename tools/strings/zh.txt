@@ -268,3 +268,5 @@ army.banner|军旗
 army.banner.note|军旗生命 +20%
 error.start|游戏无法在此设备上启动。请换一个浏览器，或更新当前浏览器。
 error.noSave|此浏览器窗口无法保存进度。
+# 1.2.0: walk to the flag
+goFlag|前往旗帜

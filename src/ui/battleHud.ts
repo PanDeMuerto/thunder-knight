@@ -7,7 +7,9 @@ import { ICONS } from './icons';
  * - top left, after Pause: gold
  * - top centre: the wave, the banner's bar (blue) and the enemies-left bar (red)
  * - bottom left: the hero's health
- * - a toast under the bars ("Wave cleared! +30"), the Next wave button in breaks, the knocked-out countdown
+ * - a toast under the bars ("Wave cleared! +30"), the knocked-out countdown
+ * - in a break, a small "Go to the flag" label at the bottom while the game leads the way there (1.1.0: walking onto
+ *   the flag's pad starts the next wave; it replaced the Next wave button, and isn't a button)
  * M4 reveals these one at a time for new players and tunes them on every screen size.
  */
 /** HUD parts that onboarding reveals one at a time (onboarding §3). A revealed part stays revealed. */
@@ -32,7 +34,7 @@ export class BattleHud {
   private readonly health: HTMLElement;
   private readonly healthFill: HTMLElement;
   private readonly toastNode: HTMLElement;
-  readonly next: HTMLButtonElement;
+  private readonly guide: HTMLElement;
   private readonly knocked: HTMLElement;
   private readonly knockedText: HTMLElement;
   private readonly grenades: HTMLElement;
@@ -47,7 +49,7 @@ export class BattleHud {
   private readonly parts: Record<Exclude<HudPart, 'next'>, HTMLElement>;
   private nextAllowed_ = true;
 
-  constructor(parent: HTMLElement, grenadeButton: HTMLElement, supportButton: HTMLElement, onNext: () => void) {
+  constructor(parent: HTMLElement, grenadeButton: HTMLElement, supportButton: HTMLElement) {
     this.root = el('div', 'battle-hud is-hidden', parent);
     this.gold = el('div', 'hud-gold', this.root);
     el('span', 'hud-gold-icon', this.gold, ICONS.coin);
@@ -69,16 +71,9 @@ export class BattleHud {
     this.health = el('div', 'hud-health', this.root);
     el('span', 'hud-bar-icon', this.health, ICONS.heart);
     this.healthFill = el('i', 'hud-bar-fill', el('span', 'hud-bar-track', this.health));
-    this.next = el('button', 'btn-next is-hidden', this.root);
-    this.next.type = 'button';
-    el('span', 'btn-next-icon', this.next, ICONS.swords);
-    label(el('span', 'btn-next-text', this.next), 'nextWave');
-    el('span', 'key-cap', this.next, 'Enter');
-    this.next.addEventListener('pointerdown', (e) => e.stopPropagation());
-    this.next.addEventListener('click', (e) => {
-      e.stopPropagation();
-      onNext();
-    });
+    this.guide = el('div', 'hud-guide is-hidden', this.root);
+    el('span', 'hud-guide-icon', this.guide, ICONS.flag);
+    label(el('span', 'hud-guide-text', this.guide), 'goFlag');
     this.knocked = el('div', 'hud-knocked is-hidden', this.root);
     this.knockedText = el('span', '', this.knocked);
     this.grenades = el('span', 'btn-count', grenadeButton);
@@ -88,12 +83,12 @@ export class BattleHud {
 
   /**
    * Shows or hides a part. New players see the HUD grow as the battle needs it (onboarding §3); everyone else sees
-   * it all. `next` allows or holds back the Next wave button.
+   * it all. `next` allows or holds back starting the next wave (the flag, and Enter).
    */
   reveal(part: HudPart, shown: boolean): void {
     if (part === 'next') {
       this.nextAllowed_ = shown;
-      if (!shown) toggle(this.next, 'is-hidden', true);
+      if (!shown) toggle(this.guide, 'is-hidden', true);
       return;
     }
     toggle(this.parts[part], 'is-veiled', !shown);
@@ -101,7 +96,7 @@ export class BattleHud {
     if (part === 'gold') this.fit();
   }
 
-  /** Whether the Next wave button may show (onboarding holds it back in Battle 1 until its step). */
+  /** Whether the next wave may be started (onboarding holds it back in Battle 1 until its step). */
   get nextAllowed(): boolean {
     return this.nextAllowed_;
   }
@@ -239,9 +234,9 @@ export class BattleHud {
     if (node.offsetWidth > room) toggle(node, 'is-wrapped', true);
   }
 
-  showNext(shown: boolean, label = t('nextWave')): void {
-    toggle(this.next, 'is-hidden', !shown || !this.nextAllowed_);
-    setText(this.next.querySelector('.btn-next-text')!, label);
+  /** The "Go to the flag" label, while the game leads the way to the flag in a break. */
+  showGuide(shown: boolean): void {
+    toggle(this.guide, 'is-hidden', !shown || !this.nextAllowed_);
   }
 
   /** Seconds left before the hero gets up, or 0 to hide. */

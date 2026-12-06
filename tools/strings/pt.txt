@@ -268,3 +268,5 @@ army.banner|Estandarte
 army.banner.note|+20% de vida do estandarte
 error.start|O jogo não conseguiu iniciar neste aparelho. Tente outro navegador ou atualize este.
 error.noSave|O progresso não pode ser salvo nesta janela do navegador.
+# 1.2.0: walk to the flag
+goFlag|Vá até a bandeira

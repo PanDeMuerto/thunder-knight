@@ -39,6 +39,15 @@ export interface LaneSpec {
 export class Markers {
   readonly group = new THREE.Group();
   private readonly ring: THREE.Mesh;
+  /**
+   * The flag's ring in a break (1.2.0): a gold ring round the banner's pole, lying on the hill, a soft disc filling it
+   * while the hero stands in it, and a gold marker bobbing over the flag while the game leads there.
+   */
+  private readonly pad: THREE.Mesh;
+  private readonly padFill: THREE.Mesh;
+  private readonly beacon: THREE.Mesh;
+  private padKey = '';
+  private beaconBase = 0;
   private readonly dots: THREE.InstancedMesh;
   private readonly lane: THREE.InstancedMesh;
   private time = 0;
@@ -86,7 +95,55 @@ export class Markers {
     );
     this.cone.count = 0;
     this.cone.frustumCulled = false;
-    this.group.add(this.ring, this.dots, this.lane, this.cone);
+    const material = (color: number, opacity: number): THREE.MeshBasicMaterial =>
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    this.pad = new THREE.Mesh(new THREE.BufferGeometry(), material(0xf2c94c, 0.85));
+    this.padFill = new THREE.Mesh(new THREE.BufferGeometry(), material(0xf7dc8a, 0.4));
+    // The same gold marker as the one over Rosie's truck: "go here".
+    const cone = new THREE.ConeGeometry(0.45, 0.8, 4);
+    cone.rotateX(Math.PI);
+    this.beacon = new THREE.Mesh(cone, new THREE.MeshLambertMaterial({ color: 0xf2b632, emissive: 0x6a4a00 }));
+    this.pad.visible = this.padFill.visible = this.beacon.visible = false;
+    this.group.add(this.ring, this.dots, this.lane, this.cone, this.pad, this.padFill, this.beacon);
+  }
+
+  /**
+   * The flag's ring at (x, z), `radius` metres, filling as `progress` goes 0 to 1 (the hero standing in it), with the
+   * marker over the flag (`beaconAt` metres above the ground) when `lead`; null hides it all.
+   */
+  setPad(pad: { x: number; z: number; radius: number } | null, progress = 0, lead = false, beaconAt = 7.2): void {
+    this.pad.visible = !!pad;
+    this.padFill.visible = !!pad && progress > 0;
+    this.beacon.visible = !!pad && lead;
+    if (!pad) return;
+    const key = `${pad.x},${pad.z},${pad.radius}`;
+    if (key !== this.padKey) {
+      this.padKey = key;
+      // Laid on the ground (the banner's hill), not flat: a flat ring floats off the slope at its edge.
+      this.pad.geometry.dispose();
+      this.pad.geometry = this.groundShape(new THREE.RingGeometry(pad.radius * 0.88, pad.radius, 64, 1), pad.x, pad.z, 0.08);
+      this.beaconBase = this.heightAt(pad.x, pad.z) + beaconAt;
+      this.beacon.position.set(pad.x, this.beaconBase, pad.z);
+    }
+    const r = pad.radius * 0.88 * Math.min(1, Math.max(0.05, progress));
+    if (this.padFill.visible) {
+      this.padFill.geometry.dispose();
+      this.padFill.geometry = this.groundShape(new THREE.CircleGeometry(r, 40), pad.x, pad.z, 0.06);
+    }
+  }
+
+  /** A flat shape (in x/y) laid on the ground round (x, z), `lift` metres up, following its height. */
+  private groundShape(shape: THREE.BufferGeometry, x: number, z: number, lift: number): THREE.BufferGeometry {
+    shape.rotateX(-Math.PI / 2);
+    const pos = shape.attributes.position!;
+    for (let i = 0; i < pos.count; i++) {
+      const px = x + pos.getX(i);
+      const pz = z + pos.getZ(i);
+      pos.setXYZ(i, px, this.heightAt(px, pz) + lift, pz);
+    }
+    pos.needsUpdate = true;
+    shape.computeBoundingSphere();
+    return shape;
   }
 
   /** The lanes charges will run down, each from (x, z) along a unit direction; an empty list hides them. */
@@ -120,6 +177,12 @@ export class Markers {
     if (this.ring.visible) {
       const s = 1 + Math.sin(this.time * 3) * 0.04;
       this.ring.scale.x = this.ring.scale.z = this.ring.scale.y * s;
+    }
+    // The flag's ring breathes softly; its marker bobs and turns like the truck's.
+    if (this.pad.visible) (this.pad.material as THREE.MeshBasicMaterial).opacity = 0.72 + Math.sin(this.time * 3) * 0.13;
+    if (this.beacon.visible) {
+      this.beacon.position.y = this.beaconBase + Math.sin(this.time * 3) * 0.18;
+      this.beacon.rotation.y += dt * 1.5;
     }
     this.updateLane();
     this.updateCones();

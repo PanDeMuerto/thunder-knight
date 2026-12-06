@@ -18,6 +18,7 @@ export const RU: Record<StringKey, string> = {
   sentryGun: 'Турель',
   nextWave: 'Следующая волна',
   goTruck: 'Иди к пикапу',
+  goFlag: 'Иди к флагу',
   buy: 'Купить',
   downCaptain: 'Сбей капитана!',
   stepAside: 'Отойди!',

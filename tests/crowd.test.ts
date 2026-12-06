@@ -377,6 +377,20 @@ describe('the battering ram (GDD §9.1, Battle 12)', () => {
     expect(sim.knockedTime(r)).toBeGreaterThanOrEqual(0);
   });
 
+  it("is abandoned when its last pusher falls, even after new soldiers took fallen pushers' places (1.2.0)", () => {
+    const { sim, ram: r } = ram();
+    const crew = sim.wagonParts(r)!.crew;
+    for (const c of crew.slice(0, 5)) sim.damage(c, 9999, 0, 1);
+    // The fallen are cleared away and their places freed; a new squad arrives and takes some of them.
+    run(sim, 30);
+    sim.spawnSquad({ type: 'footman', count: 8, formation: 'block', x: 30, z: -40, facing: 0, order: 'hold' });
+    expect(crew.slice(0, 5).some((c) => sim.live[c] === 1)).toBe(true);
+    expect(sim.crewUp(r)).toBe(1);
+    sim.damage(crew[5]!, 9999, 0, 1);
+    expect(sim.crewUp(r)).toBe(0);
+    expect(sim.knockedTime(r)).toBeGreaterThanOrEqual(0);
+  });
+
   it('broken by explosions, throws its crew down', () => {
     const { sim, ram: r } = ram();
     const crew = sim.wagonParts(r)!.crew;

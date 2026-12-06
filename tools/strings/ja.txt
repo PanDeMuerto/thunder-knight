@@ -268,3 +268,5 @@ army.banner|旗
 army.banner.note|旗の体力 +20%
 error.start|このデバイスではゲームを開始できませんでした。別のブラウザを試すか、このブラウザを更新してください。
 error.noSave|このブラウザウィンドウでは進行状況を保存できません。
+# 1.2.0: walk to the flag
+goFlag|旗へ向かおう

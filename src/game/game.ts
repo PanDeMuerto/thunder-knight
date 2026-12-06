@@ -5,7 +5,7 @@ import { battle, bossWave } from '@/content/battles';
 import { GUNS, type GunId } from '@/content/guns';
 import { SCENES, type SceneName } from '@/content/scenarios';
 import { currentLanguage, isStringKey, setLanguage, SUPPORTED_LANGUAGES, t } from '@/content/strings';
-import { CAMERA, GREYBOX, HERO, HIT_STOP } from '@/content/tuning';
+import { CAMERA, FLAG_PAD, GREYBOX, HERO, HIT_STOP } from '@/content/tuning';
 import { BANNER } from '@/content/economy';
 import { angleDelta, DEG, damp } from '@/core/math';
 import { GameAudio } from '@/audio/audio';
@@ -19,6 +19,7 @@ import { renderGunIcons } from '@/render/gunIcons';
 import { Stage } from '@/render/stage';
 import type { SaveStore, Settings } from '@/save/saveStore';
 import { commercialAllowed, crateDue, crateGun, doubleGoldBonus } from '@/state/ads';
+import { flagGuide, newFlagStart, onPad, stepFlagStart, type FlagStart } from '@/state/flagStart';
 import { newGameState, type GameState } from '@/state/gameState';
 import { isNewPlayer, reachedBattle } from '@/state/progress';
 import { act } from '@/state/shop';
@@ -202,6 +203,11 @@ export class Game {
   private rewardedHere = false;
   /** An ad was asked for and hasn't finished: presses on Next wave and the cards wait. */
   private adPending = false;
+  /** This break's flag (1.2.0): walk up to it to start the next wave. Null outside a break. */
+  private flag: FlagStart | null = null;
+  /** The flag's ring is on show, and the game is leading the way to it (label, footprints, edge arrow, marker). */
+  private flagShown = false;
+  private flagLeading = false;
   /** Dev link `?boss=2`: the boss starts in his second phase. */
   private devBossPhase = __PLATFORM__ === 'dev' && new URLSearchParams(location.search).get('boss') === '2';
 
@@ -216,7 +222,7 @@ export class Game {
     this.stage = new Stage(canvas, root);
     this.hud = new Hud(ui);
     this.touch = new TouchControls(ui);
-    this.battleHud = new BattleHud(ui, this.touch.buttons.grenade, this.touch.buttons.support, () => void this.requestNextWave());
+    this.battleHud = new BattleHud(ui, this.touch.buttons.grenade, this.touch.buttons.support);
     this.pause = new PauseMenu(ui, {
       onResume: () => this.resume(),
       onRetreat: () => this.retreat(),
@@ -392,11 +398,12 @@ export class Game {
       get look() {
         return { since: game.input.sinceLook, total: game.input.totalLook };
       },
-      buttons: { grenade: this.touch.buttons.grenade, gun: this.touch.buttons.gun, next: this.battleHud.next, support: this.touch.buttons.support },
+      buttons: { grenade: this.touch.buttons.grenade, gun: this.touch.buttons.gun, support: this.touch.buttons.support },
       cardButton: () => this.result.primary,
       fightButton: () => this.map.fightButton,
       revealButton: (name, shown) => this.touch.reveal(name, shown),
       showShopRing: (shown) => this.field.setShopOpen(shown),
+      closeShop: () => this.closeShop(true),
       measure: (category, what, action) => this.session.measure(category, what, action),
       save: () => this.save(),
     });
@@ -822,7 +829,9 @@ export class Game {
     this.lastPhase = phase;
     const inBreak = phase === 'break';
     if (inBreak) this.rewardedHere = false;
-    this.battleHud.showNext(inBreak);
+    // A break's way to the next wave: the flag (1.1.0). It arms once the hero is clear of it.
+    this.flag = inBreak ? newFlagStart(this.hero.position.x, this.hero.position.z) : null;
+    if (!inBreak) this.leaveFlag();
     this.field.setShopOpen(inBreak);
     if (!inBreak) this.closeShop(false);
     this.shopDismissed = false;
@@ -1188,6 +1197,45 @@ export class Game {
     else this.stage.setFrameShift((this.stage.width - this.shop.leftEdge) / 2, 0);
   }
 
+  /**
+   * In a break, walking up to the flag starts the next wave (1.2.0; first tried in 1.1.0). The game leads there: a
+   * gold ring round the banner's pole, a gold marker bobbing over the flag, footprints from the hero, an edge arrow
+   * when it's off screen, and a small "Go to the flag" label; Rosie's truck is shown first, until the shop has been
+   * visited (`state/flagStart.ts`).
+   */
+  private updateFlag(dt: number): void {
+    const battle = this.battle;
+    const flag = this.flag;
+    if (!battle || battle.phase !== 'break' || !flag) {
+      this.leaveFlag();
+      return;
+    }
+    const p = this.hero.position;
+    if (this.shop.isOpen) flag.shopped = true;
+    const canStart = this.battleHud.nextAllowed && this.mode === 'play' && !this.shop.isOpen && !this.offer.open && !this.adPending;
+    if (stepFlagStart(flag, p.x, p.z, dt, canStart)) void this.requestNextWave();
+    const shown = flag.armed && this.battleHud.nextAllowed;
+    this.flagShown = shown;
+    const was = this.flagLeading;
+    this.flagLeading = shown && flagGuide(flag) === 'flag' && !this.shop.isOpen && !onPad(p.x, p.z);
+    this.markers.setPad(shown ? FLAG_PAD : null, flag.held / FLAG_PAD.hold, this.flagLeading);
+    // Battle 1's Go-to-the-flag step names the way itself (its prompt and footprints); every other break, this does.
+    const ownStep = this.onboarding.step === 'nextwave';
+    this.battleHud.showGuide(this.flagLeading && !ownStep);
+    // The footprints are only cleared if they were the flag's (onboarding draws its own to the truck).
+    if (!ownStep && (this.flagLeading || was)) this.markers.setTrail(this.flagLeading ? { fromX: p.x, fromZ: p.z, toX: FLAG_PAD.x, toZ: FLAG_PAD.z } : null);
+  }
+
+  /** Out of a break: no pad, no leading. */
+  private leaveFlag(): void {
+    if (!this.flagShown && !this.flagLeading) return;
+    const was = this.flagLeading;
+    this.flagShown = this.flagLeading = false;
+    this.markers.setPad(null);
+    this.battleHud.showGuide(false);
+    if (was && this.onboarding.step !== 'nextwave') this.markers.setTrail(null);
+  }
+
   /** In a break, walking into Rosie's ring opens the shop; walking out closes it. */
   private updateShopRing(): void {
     const battle = this.battle;
@@ -1496,6 +1544,7 @@ export class Game {
       let reload = this.input.consume('reload');
       if (this.input.consume('swap') && !battle?.swap()) reload = true;
       if (this.input.consume('grenade')) this.throwGrenade();
+      // Enter still starts the next wave on a keyboard (unadvertised; the flag is the way).
       if (this.input.consume('next')) void this.requestNextWave();
       if (this.input.consume('support')) this.callSupport();
       // The ending: he stands at ease (no aiming stance, nothing fired).
@@ -1503,6 +1552,7 @@ export class Game {
       this.hero.relax(atEase);
       if (!atEase) this.combat.update(dt, this.crowd, canShoot && this.input.fireHeld, autoFire, reload, touch);
       this.updateShopRing();
+      this.updateFlag(dt);
     }
     // Battle 1: the ammo ring appears at the first reload (onboarding §3). The body plays each reload once.
     const reloading = this.combat.gun.reloading;
@@ -1618,7 +1668,12 @@ export class Game {
       if (battle.phase === 'wave' && this.crowd.sim.pressure(bannerAt.x, bannerAt.z, 6, () => 1) > 0) {
         edges.point(camera, tmpA.set(bannerAt.x, this.field.heightAt(bannerAt.x, bannerAt.z) + 3, bannerAt.z), 'banner', width, height);
       }
-      if (battle.phase === 'break' && !this.shop.isOpen) edges.point(camera, tmpA.set(shopSpot.x, 1, shopSpot.z), 'truck', width, height);
+      // A break leads to the truck first, then to the flag (1.1.0).
+      if (battle.phase === 'break' && this.flagLeading) {
+        edges.point(camera, tmpA.set(FLAG_PAD.x, this.field.heightAt(FLAG_PAD.x, FLAG_PAD.z) + 1, FLAG_PAD.z), 'flag', width, height);
+      } else if (battle.phase === 'break' && !this.shop.isOpen) {
+        edges.point(camera, tmpA.set(shopSpot.x, 1, shopSpot.z), 'truck', width, height);
+      }
       if (battle.phase === 'break' && this.crate.landed && !this.offer.open) {
         edges.point(camera, tmpA.copy(this.crate.at).setY(this.crate.at.y + 0.6), 'crate', width, height);
       }
@@ -1719,6 +1774,9 @@ export class Game {
     return placement === 'double' ? r.doubleGold : placement === 'rally' ? r.rally : r.riftCrate;
   }
 
+  /** Battles finished (result cards left) since the last interstitial, this session (1.1.0: one per 4 battles). */
+  private battlesSinceAd = 0;
+
   /** A new battle or the map: no crate, no offer, no pending flags. */
   private resetOffers(): void {
     this.crate.remove();
@@ -1729,13 +1787,13 @@ export class Game {
     this.lastPhase = null;
   }
 
-  /** Next wave (the button or Enter): from Battle 2, an interstitial first, unless a rewarded ad played this break. */
+  /** The next wave (the flag, or Enter). No interstitial here since 1.1.0 (`ADS.commercialOnNextWave`). */
   private async requestNextWave(): Promise<void> {
     const battle = this.battle;
     if (!battle || battle.phase !== 'break' || !this.battleHud.nextAllowed || this.adPending || this.offer.open) return;
     if (commercialAllowed('nextWave', battle.id, this.rewardedHere)) {
       this.adPending = true;
-      this.battleHud.showNext(false);
+      this.battleHud.showGuide(false);
       await this.session.commercialBreak();
       this.adPending = false;
       if (this.battle !== battle || battle.phase !== 'break') return;
@@ -1743,14 +1801,19 @@ export class Game {
     battle.nextWave();
   }
 
-  /** Continue or Retry on a result card: from Battle 2, an interstitial first, unless a rewarded ad played on it. */
+  /**
+   * Continue or Retry on a result card: every 4th battle finished (from Battle 2), an interstitial first, unless a
+   * rewarded ad played on it (then the next card has it).
+   */
   private async leaveCard(go: () => void): Promise<void> {
     const battle = this.battle;
     if (this.adPending) return;
-    if (battle && commercialAllowed('result', battle.id, this.rewardedHere)) {
+    this.battlesSinceAd++;
+    if (battle && commercialAllowed('result', battle.id, this.rewardedHere, this.battlesSinceAd)) {
       this.adPending = true;
       await this.session.commercialBreak();
       this.adPending = false;
+      this.battlesSinceAd = 0;
     }
     go();
   }

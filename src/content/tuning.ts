@@ -121,6 +121,16 @@ export const GREYBOX = {
 } as const;
 
 /**
+ * The flag (1.2.0): in a break, walk up to Queen Ada's banner, anywhere inside this gold ring round its pole, and the
+ * next wave starts. 1.1.0 put a small pad 4 m in front of the pole; a playtest showed a phone player standing by the
+ * pole itself and nothing happening, so the ring is now the flag's own. It arms once the hero has been `armAt` metres
+ * clear of it, so a wave never starts on its own under a hero who is already standing there; standing in it `hold`
+ * seconds starts the wave. The way there is shown after a visit to Rosie's shop, or after `guideAfter` seconds of a
+ * break without one.
+ */
+export const FLAG_PAD = { x: 0, z: -12, radius: 3.5, armAt: 3, hold: 0.45, guideAfter: 8 } as const;
+
+/**
  * A purchase arrives (GDD §2, M8): a small crate drops out of a rift spark beside Rosie, lands with a thud and a puff
  * of dust, sits a moment and sinks away. Metres and seconds.
  */

@@ -44,7 +44,7 @@ const HUD_BOXES = [
   '.hud-toast',
   '.hud-health',
   '.hud-knocked',
-  '.btn-next',
+  '.hud-guide',
   '.nameplate',
   '.prompt',
   '.rosie',
@@ -65,7 +65,6 @@ const MAP_BOXES = ['.map-head', '.map-title', '.map-gold', '.map-card', '.map-ca
 const TOUCH_TARGETS = [
   '.action-pad .btn',
   '.btn-pause',
-  '.btn-next',
   '.btn-main',
   '.btn-second',
   '.btn-reward',
@@ -88,7 +87,7 @@ const BATTLE = `
 `;
 const LONG = `
   const longest = (keys) => keys.map((k) => t(k)).sort((a, b) => b.length - a.length)[0];
-  const prompt = longest(['move', 'aim', 'shoot', 'grenade', 'nextWave', 'goTruck', 'buy', 'downCaptain']);
+  const prompt = longest(['move', 'aim', 'shoot', 'grenade', 'goFlag', 'goTruck', 'buy', 'downCaptain']);
   const rosie = longest(window.__keys('rosie.').concat(['battle.atBanner']));
   // Toasts: the battle lines (not the battles' names and news, which only the map shows) and a battle's title with
   // this language's longest name.
@@ -116,18 +115,19 @@ const STATES = {
     `,
     cleanup: `g.prompt.show(null, false); g.rosie.hush();`,
   },
-  // A break: Next wave, the truck arrow, a prompt beside the button.
+  // A break (1.2.0): the way to the flag ("Go to the flag", its edge arrow), after a visit to the shop.
   break: {
     boxes: HUD_BOXES,
     allowed: HUD_ALLOWED,
     setup: `${BATTLE} ${LONG}
       g.battle.nextWave(); g.reveal.skip();
-      // Away from Rosie's ring, so the shop stays shut.
-      g.hero.place(-4, -6, g.rig.yaw);
+      // Away from Rosie's ring, so the shop stays shut, and clear of the flag, so it's armed.
+      g.hero.place(-4, -2, g.rig.yaw);
       g.battle.phase = 'break'; g.onPhase('break');
+      g.flag.shopped = true;
+      g.battleHud.showGuide(true);
       g.battleHud.toast(toastText, 60);
       g.rosie.say(rosie, 60);
-      g.prompt.show({ keys: ['mouse-left', 'Enter'], hand: 'tap', target: document.querySelector('.btn-next'), text: t('nextWave') }, g.input.isTouch);
     `,
     cleanup: `g.prompt.show(null, false); g.rosie.hush();`,
   },

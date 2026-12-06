@@ -18,6 +18,7 @@ export const IT: Record<StringKey, string> = {
   sentryGun: 'Torretta',
   nextWave: 'Prossima ondata',
   goTruck: 'Vai al furgone',
+  goFlag: 'Vai alla bandiera',
   buy: 'Compra',
   downCaptain: 'Abbatti il capitano!',
   stepAside: 'Spostati!',

@@ -21,8 +21,47 @@ Each milestone ends with something testable. The **Exit** list is the definition
 | M9 | Regions 2–4 | B6–B20: enemies, bosses, guns, allies, support, swap, three new field kits | 3–4 | ✅ Done (0.20.0) |
 | M10 | Ending and Last Stand | Final boss, ending, Last Stand mode | 1 | ✅ Done (0.22.0) |
 | M11 | Polish and performance | Tiers, phone perf, loading, size, 11 languages, accessibility, credits | 2 | ✅ Done (0.25.0) |
-| M12 | Poki release | Thumbnails, store texts, screenshots, checklist, zip; the owner uploads | 1 | 🟨 1.0.0 on Poki: playtest and Player Fit Test started 23 Nov; results pending |
-| M13+ | Live operations | Updates every 1–2 weeks per GDD §20 | ongoing | ⬜ |
+| M12 | Poki release | Thumbnails, store texts, screenshots, checklist, zip; the owner uploads | 1 | ✅ 1.0.0 on Poki; Player Fit Test passed (4m 17s) |
+| M13+ | Live operations | Updates every 1–2 weeks per GDD §20 | ongoing | 🟨 1.2.0 built 6 Dec on 1.0.0 (1.1.0 set aside: 3m 52s) |
+
+## Status on 6 Dec 2026 (version 1.2.0: back to 1.0.0, with the run fix, the flag and fewer ads)
+
+1.1.0 (25 Nov: walk to a pad to start a wave, interstitials every 4 battles, a look for each of Battles 1–5, the run
+fix, Reset progress) did worse on Poki than 1.0.0: 3m 52s against 4m 17s. The owner went back to 1.0.0 and asked
+again for the run fix, the walk to the flag with the way shown each time, and interstitials every 4 battles, plus a
+read of the analytics with hypotheses. 1.1.0 is kept on the `release/1.1.0` branch (pushed); `main` is 1.0.0 plus
+this.
+
+**Analytics** (`docs/poki-results.md`, top): phones are about three quarters of Poki's test traffic; in 1.1.0 the
+next-wave step lost 17% of phone players against 2% with 1.0.0's button, Battle 1 wins on phones fell 38% → 25%, and
+a recording showed a player standing by the flagpole while the trigger pad sat 4 m in front of it. "Go to the truck"
+already loses 22–28% of phone players in both versions. Ten hypotheses, with a test for each.
+
+**Built:**
+- **The run:** KayKit's `1H_Ranged_Aiming` held on its settled frame (`HERO_LOOK.aimHold`, 0.8 s): played as a loop it
+  swung the head and chest about 45° every 1.07 s. Checked headless from the side and the game camera
+  (`qa-output/m12/hero-run.mjs`, `hero-twist-dbg.mjs`); legs clean running forward, diagonally, sideways and back.
+- **The flag** (`state/flagStart.ts`, tested; `FLAG_PAD` in `content/tuning.ts`): the trigger is now a gold ring of
+  3.5 m round the banner's pole itself (1.1.0: a 1.8 m pad 4 m in front of it), lying on the hill; it arms once the
+  hero has been 6.5 m clear, and standing in it 0.45 s starts the wave. While the game leads there (after a shop visit
+  or 8 s), a gold marker bobs over the flag (the truck's marker, "go here"), with footprints, a gold edge arrow and a
+  small "Go to the flag" label; the Next wave button is gone, Enter still works. Battle 1's first purchase closes the
+  shop by itself (on a phone held upright its sheet covers the move stick). `qa-output/m12/flag.mjs` checks it on a
+  computer and a phone.
+- **Interstitials:** none at wave starts; one on leaving the result card of every 4th battle finished.
+- **A stuck ram (found by `qa:battles`, in 1.0.0 too):** a fallen pusher's slot can be reused by a new soldier, who
+  was then counted as crew, so the real last pusher's fall didn't abandon the ram, and nothing did later: the crewless,
+  bullet-proof ram stood unbeaten and its wave never ended (Battle 12, wave 5 in the run). Crew now count only while
+  still on their carrier (`CrowdSim.onCarrier`); a test reproduces it.
+- Not carried over from 1.1.0: the per-battle looks, Reset progress, the round tree in the first download.
+- **QA on 1.2.0** (all headless, no browser tabs): `npm test` (160), lint, typecheck; `qa` (Battle 1 by real input on a
+  computer and a portrait phone, walking to the flag both breaks); `qa:poki`; `qa:hud` (19 screens, every language);
+  `qa:edges`; `ads-during.mjs`; `flag.mjs`; `qa:battles` (Battles 1–20, every break started at the flag, 5
+  interstitials; Battle 20 lost its first try and won the retry); `qa:soak`; build 1,939 KB first download, 4,910 KB
+  in all; `qa:build` on the zip, also with Poki's real SDK. Zips `release/thunder-knight-1.2.0-poki.zip` and
+  `-itch.zip` (4,805 KB each).
+
+**Next:** the owner's choice of hypotheses to test; upload 1.2.0 and run its Player Fit Test (the owner asks first).
 
 ## Status on 16 Nov 2026 (version 1.0.0, M12: the release candidate and its store package)
 

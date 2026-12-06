@@ -84,6 +84,12 @@ Commands marked with a milestone in brackets aren't in `package.json` yet; that 
 - `npm run thumbs` renders Poki's thumbnails (two candidates, 1080 and 628 px, no HUD) and the 6 s hover video into
   `release/poki-submission/` (`-- minigun`, `ox`, `hover` for one); `node tools/qa/store-shots.mjs` the five store
   screenshots. The texts are in `docs/store-listing.md`. Both need the dev server
+- 1.2.0 review scripts (need the dev server; headless, no tabs): `node qa-output/m12/flag.mjs` checks that walking up
+  to the flag starts the next wave (computer and phone, with pictures); `node qa-output/m12/hero-run.mjs side|game`
+  films the hero's run cycles; `node qa-output/m12/ads-during.mjs` checks sound, mouse and keys during ads. Poki's
+  numbers and the hypotheses are in `docs/poki-results.md`
+- Git: GitHub `PanDeMuerto/thunder-knight` (public), `main` = the current line (1.0.0 → 1.2.0); `release/1.1.0` keeps
+  the version that was set aside. CI runs lint, test and build on every push
 - `python tools/strings/build_strings.py` writes the ten translations (`src/content/strings/<code>.ts`) from
   `tools/strings/<code>.txt` (`key|text` lines). A new English line in `en.ts` needs a line in each text file, then
   this; `npm test` checks every key and placeholder, `npm run qa:hud -- --langs=all` the layout in every language.

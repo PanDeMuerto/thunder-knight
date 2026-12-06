@@ -101,6 +101,10 @@ held either way. They have 3 minutes or 30, never read a tutorial, and leave if 
 | Art | **Low-poly from CC0 packs (Quaternius, KayKit, Kenney), restyled.** Downloads into `C:\PROJECTS\ASSETS` approved | The owner's call. Readable crowds, calm, cheap to render |
 | Project folder | `C:\PROJECTS\WEB\Knight Makers` | The owner's call |
 | Soldier base (2026-11-05, M7 look test) | **KayKit Adventurers humans**, restyled (over KayKit Skeletons and Quaternius' medieval humans) | The owner's call. Big heads, helmets and shields read best in a crowd at distance; same artist as the field kit; lightest to draw |
+| Base version (2026-12-06) | **Back to 1.0.0**; 1.1.0 set aside (kept on a branch) | The owner's call: 1.0.0 kept players longer on Poki |
+| Next wave (2026-11-25, again 2026-12-06) | **Walk to the flag to start the next wave**, the way shown each time (no Next wave button) | The owner's call |
+| Interstitials (2026-11-25, again 2026-12-06) | **One every 4 battles**, on leaving a result card; none when a wave starts | The owner's call: fewer ads |
+| Repository (2026-11-25) | **Public on GitHub**: PanDeMuerto/thunder-knight, licensed audio included | The owner's call |
 
 Don't change these without asking the owner.
 

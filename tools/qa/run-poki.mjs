@@ -1,6 +1,6 @@
 // Checks Poki's event rules in the running game. A new player boots into Battle 1 (its onboarding is checked by
-// `npm run qa`); the gun checks run in a dev scene. M5 adds the ads (section 3): no interstitial in Battle 1, one at
-// Next wave and on leaving a card from Battle 2, none after a rewarded ad at the same stop; the mouse freed and input
+// `npm run qa`); the gun checks run in a dev scene. M5 adds the ads (section 3): no interstitial in Battle 1, none when
+// a wave starts at the flag (1.2.0), one on leaving every 4th battle's card, none after a rewarded ad at the same stop; the mouse freed and input
 // off during an ad; every card's rewarded button after a standard choice at least as large, with the video mark and
 // not green; ×2 gold, Rally and the rift crate granted on success only, quietly withdrawn on failure or an ad blocker;
 // and no 🎬 at all without ads (`?noads`).
@@ -281,19 +281,34 @@ async function openAds(query = '') {
   await page.waitForTimeout(1000);
   check(!(await since(from)).includes('commercialBreak'), 'ads: no interstitial after Battle 1');
 
-  // Battle 2's break: Next wave asks for an interstitial; during it the mouse is free, input and sound are off.
+  // Battle 2's break (1.2.0): walking onto the flag starts the next wave, with no interstitial.
   await run('window.__break(g, 2)');
   check((await g('g.battle.phase')) === 'break', 'ads: Battle 2 reaches a break');
   from = await mark();
-  await press(page, '.btn-next');
+  await run('g.hero.place(8, 8, g.rig.yaw)');
+  await page.waitForTimeout(300);
+  await run('g.hero.place(0, -9.6, g.rig.yaw)');
+  await page.waitForTimeout(1000);
+  let after = await since(from);
+  check(!after.includes('commercialBreak'), `ads: the next wave (the flag) asks for no interstitial (${after.filter((n) => !n.startsWith('measure')).join(' ')})`);
+  check((await g('g.battle.phase')) === 'wave' && (await g('g.mode')) === 'play', 'ads: standing on the flag starts the next wave');
+  // Interstitials come once every 4 battles: the 4th result card left since the last one asks for it.
+  await run('g.battlesSinceAd = 2');
+  await run('window.__win(g, 3)');
+  from = await mark();
+  await press(page, '.card-result .btn-main');
+  await page.waitForTimeout(1000);
+  check(!(await since(from)).includes('commercialBreak'), 'ads: the 3rd battle finished asks for no interstitial');
+  await run('window.__win(g, 3)');
+  from = await mark();
+  await press(page, '.card-result .btn-main');
   await page.waitForTimeout(250);
   const during = await g('({ mode: g.mode, lock: document.pointerLockElement !== null, input: g.input.enabled })');
   check(during.mode === 'busy' && !during.lock && !during.input, `ads: during the ad the mouse is free and input is off (${JSON.stringify(during)})`);
   await page.waitForTimeout(900);
-  let after = await since(from);
-  check(after.includes('commercialBreak'), `ads: Next wave in Battle 2 asks for an interstitial (${after.filter((n) => !n.startsWith('measure')).join(' ')})`);
-  check(after.indexOf('gameplayStart') > after.indexOf('commercialBreak'), 'ads: gameplay starts again after the interstitial');
-  check((await g('g.battle.phase')) === 'wave' && (await g('g.mode')) === 'play', 'ads: the next wave runs after the ad');
+  after = await since(from);
+  check(after.includes('commercialBreak') && (await g('g.battlesSinceAd')) === 0, `ads: the 4th battle finished asks for an interstitial (${after.filter((n) => !n.startsWith('measure')).join(' ')})`);
+  check((await g('g.screen')) === 'map' && (await g('g.mode')) === 'play', 'ads: the map opens after the ad');
 
   // Victory in Battle 2: ×2 gold granted on success, once; then Continue skips the interstitial.
   await run('window.__win(g, 2)');
@@ -316,6 +331,8 @@ async function openAds(query = '') {
   // A failed and a blocked rewarded ad: no reward, no message, the offer goes; Continue then has its interstitial.
   for (const mode of ['fail', 'blocked']) {
     await page.evaluate((m) => (window.__adMode = m), mode);
+    // The 4th battle since the last interstitial, so this card's Continue is one that asks.
+    await run('g.battlesSinceAd = 3');
     await run('window.__win(g, 2)');
     const goldBefore = await g('g.state.gold');
     await press(page, '.card-result .btn-reward');
