@@ -22,7 +22,7 @@ Each milestone ends with something testable. The **Exit** list is the definition
 | M10 | Ending and Last Stand | Final boss, ending, Last Stand mode | 1 | ✅ Done (0.22.0) |
 | M11 | Polish and performance | Tiers, phone perf, loading, size, 11 languages, accessibility, credits | 2 | ✅ Done (0.25.0) |
 | M12 | Poki release | Thumbnails, store texts, screenshots, checklist, zip; the owner uploads | 1 | ✅ 1.0.0 on Poki; Player Fit Test passed (4m 17s) |
-| M13+ | Live operations | Updates every 1–2 weeks per GDD §20 | ongoing | 🟨 1.2.0 built 6 Dec on 1.0.0 (1.1.0 set aside: 3m 52s) |
+| M13+ | Live operations | Updates every 1–2 weeks per GDD §20 | ongoing | 🟨 1.2.0 on Poki 6 Dec, built on 1.0.0; Player Fit Test running (1.1.0 set aside: 3m 52s) |
 
 ## Status on 6 Dec 2026 (version 1.2.0: back to 1.0.0, with the run fix, the flag and fewer ads)
 
@@ -61,7 +61,14 @@ already loses 22–28% of phone players in both versions. Ten hypotheses, with a
   in all; `qa:build` on the zip, also with Poki's real SDK. Zips `release/thunder-knight-1.2.0-poki.zip` and
   `-itch.zip` (4,805 KB each).
 
-**Next:** the owner's choice of hypotheses to test; upload 1.2.0 and run its Player Fit Test (the owner asks first).
+**On Poki (6 Dec, the owner's request, all through Poki's CLI and a hidden browser):** 1.2.0 uploaded as version
+`150c40a2-aa58-403b-958b-f35a76283072`; the Inspector's 25 rows ticked (`qa-output/m12/inspector-ticks.mjs`: the
+Event Log showed SDK initialized, Game loading finished, then start, stop, start on W, Escape, Escape; the other rows
+rest on the QA above; a fresh browser read back 25 of 25); Player Fit Test `f4d813e8-1c4b-4944-87eb-0230569c3ccb`
+running (500 gameplays, any device, both orientations). To beat: 1.0.0's 4m 17s.
+
+**Next:** read the fit test's result (`npx poki player-fit-tests list`) and compare it with 1.0.0 and 1.1.0; the
+owner's choice of hypotheses to test.
 
 ## Status on 16 Nov 2026 (version 1.0.0, M12: the release candidate and its store package)
 

@@ -12,7 +12,12 @@ still open is the owner's: their checks on a real phone, the store title, and Po
    `-- --hud=1.5`, `-- --langs=all`), `npm run qa:edges`, `npm run qa:soak`, `npm run perf`.
 4. `npm run package`, then `npm run qa:build` (and `-- --real-sdk`). For itch.io: `npm run package:itch`, then
    `npm run qa:build -- --target=itch`.
-5. Upload the zip in Poki for Developers, then run the Inspector on it (the last section).
+5. Upload with Poki's CLI (`@poki/cli`, pinned; `poki.json` holds the game id and `dist`, which `npm run package`
+   leaves holding the Poki build): `npx poki versions upload --label <version> --notes "<what changed>" --wait`. The
+   owner signs the CLI in once in their own terminal (`npx.cmd poki auth login`; never the agent). Then
+   `node qa-output/m12/inspector-ticks.mjs <version id>` ticks the Inspector's 25 rows in a hidden browser once the
+   Event Log checks pass (the other rows rest on the QA above), and `npx poki player-fit-tests create --version <id>
+   --device-category any --orientation both` starts the Player Fit Test (the last section).
 
 ## SDK and events
 
@@ -114,3 +119,14 @@ still open is the owner's: their checks on a real phone, the store title, and Po
       hours. To pass: an average of 3+ minutes and at least 25% of players playing 3+ minutes.
 - [ ] Watch the playtest recordings and the Player Fit Test's result, fix the worst moment, then the Web Fit test
       (Level 4).
+- [x] 1.2.0 (6 Dec 2026, through the CLI): version `150c40a2-aa58-403b-958b-f35a76283072`. Inspector 25 of 25
+      (`qa-output/m12/log120-inspector.txt`): SDK Basics from its Event Log (SDK initialized, Game loading finished,
+      Gameplay start on W, stop on Escape, start on Escape again, no duplicates, no warnings); Technical Stability from
+      `qa:battles` (Battles 1–20, the save survives a reload), `qa:soak` and `qa:build` (a fresh, incognito-like
+      browser; storage blocked); Mobile Optimization from `qa`, `qa:hud` and `qa:edges` (a portrait phone by touch, 19
+      screens, turning the phone); Privacy & Security from `qa:build` (no requests outside the game's folder but Poki's
+      SDK), saves in local storage under `thunder-knight.save`, no cookies, usernames or chat; Playground Integration
+      from `qa:edges` (resizing), `qa:build` (an ad blocker, no scrolling by keys or wheel); Ad Implementation from
+      `qa:poki` (interstitial after every 4th battle, rewarded only on success) and `ads-during.mjs` (sound off, mouse
+      free, keys ignored). Player Fit Test `f4d813e8-1c4b-4944-87eb-0230569c3ccb` started: 500 gameplays, any device,
+      both orientations.

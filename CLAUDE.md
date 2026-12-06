@@ -88,6 +88,12 @@ Commands marked with a milestone in brackets aren't in `package.json` yet; that 
   to the flag starts the next wave (computer and phone, with pictures); `node qa-output/m12/hero-run.mjs side|game`
   films the hero's run cycles; `node qa-output/m12/ads-during.mjs` checks sound, mouse and keys during ads. Poki's
   numbers and the hypotheses are in `docs/poki-results.md`
+- Poki for Developers through its CLI (`@poki/cli` 0.2.0, pinned; `poki.json`): `npx poki whoami`, `versions upload
+  --label X --notes "…" --wait` (uploads `dist`, the Poki build `npm run package` leaves), `player-fit-tests
+  create|list`, `games readiness`. Only the owner signs it in (`npx.cmd poki auth login` in their own terminal; plain
+  `npx` is a script their PowerShell won't run); on "not authenticated", ask them. The CLI can't tick the Inspector:
+  `node qa-output/m12/inspector-ticks.mjs <version id>` does it in a hidden browser after its Event Log checks pass
+  (Poki keeps the ticks; a fresh browser reads them back)
 - Git: GitHub `PanDeMuerto/thunder-knight` (public), `main` = the current line (1.0.0 → 1.2.0); `release/1.1.0` keeps
   the version that was set aside. CI runs lint, test and build on every push
 - `python tools/strings/build_strings.py` writes the ten translations (`src/content/strings/<code>.ts`) from
