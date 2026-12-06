@@ -121,6 +121,14 @@ export const GREYBOX = {
 } as const;
 
 /**
+ * The flag's start pad (1.1.0): in a break, walk onto this gold ring at the banner's foot (camp side) and the next
+ * wave starts. It arms once the hero has stepped `armAt` metres clear of it, so a wave never starts on its own under a
+ * hero who is already standing there; standing on it `hold` seconds starts the wave. The way there is shown after a
+ * visit to Rosie's shop, or after `guideAfter` seconds of a break without one.
+ */
+export const FLAG_PAD = { x: 0, z: -8.2, radius: 1.8, armAt: 1.2, hold: 0.45, guideAfter: 8 } as const;
+
+/**
  * A purchase arrives (GDD §2, M8): a small crate drops out of a rift spark beside Rosie, lands with a thud and a puff
  * of dust, sits a moment and sinks away. Metres and seconds.
  */

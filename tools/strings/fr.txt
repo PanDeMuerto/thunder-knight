@@ -268,3 +268,10 @@ army.banner|Bannière
 army.banner.note|+20 % de santé de bannière
 error.start|Le jeu n’a pas pu démarrer sur cet appareil. Essaie un autre navigateur ou mets celui-ci à jour.
 error.noSave|La progression ne peut pas être sauvegardée dans cette fenêtre.
+# 1.1.0: walk to the flag, reset progress
+goFlag|Va au drapeau
+settings.reset|Réinitialiser la progression
+reset.title|Tout recommencer ?
+reset.text|L'or, les armes et les batailles gagnées sont perdus. Les réglages restent.
+reset.yes|Recommencer
+reset.no|Garder ma progression

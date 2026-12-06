@@ -302,6 +302,11 @@
   color: #6fd6cf;
 }
 
+/* The way to the flag in a break (1.1.0): the start pad's gold, not the banner's under-attack blue. */
+.edge-arrow[data-kind='flag'] {
+  color: #f2c94c;
+}
+
 .edge-arrow[data-kind='crate'] {
   color: #c9c2ff;
 }
@@ -485,6 +490,17 @@
 
 .setting-value {
   color: var(--gold);
+}
+
+/* Reset progress: set a little apart from the settings above it, its words in a soft red. */
+.setting-reset {
+  margin-top: calc(6 * var(--s) * 1px);
+  color: #f0a59c;
+}
+
+.btn-danger {
+  border-color: rgba(217, 72, 59, 0.7);
+  color: #f0a59c;
 }
 
 .setting-range {

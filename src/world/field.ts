@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { GROUND_LOOK, GROUND_TINT, LANDMARKS, REGION1_BASE, riverDressing, SOIL, STREAMS, TREE_LINES } from '@/content/fields';
+import { BATTLE_TREE_LINES, GROUND_LOOK, GROUND_TINT, LANDMARKS, REGION1_BASE, riverDressing, SOIL, STREAMS, TREE_LINES } from '@/content/fields';
 import { ROSIE_LOOK } from '@/content/rosieLook';
 import { GREYBOX } from '@/content/tuning';
 import { SHADOW_LAYER } from '@/render/stage';
@@ -56,9 +56,9 @@ export class Field {
   private landmark: THREE.Group | null = null;
   /** The meadow's ground (its colour tinted per region, `GROUND_TINT`). */
   private readonly groundMesh: THREE.Mesh;
-  /** The region's tree line (M9) and which region it is. */
+  /** The tree line shown (M9; a Region 1 battle's own since 1.1.0) and which list it is. */
   private trees: THREE.Group | null = null;
-  private region = 0;
+  private treesKey = '';
   private readonly landmarkBlockers: [number, number, number, number][] = [];
   private readonly landmarkSolids: [number, number, number, number, number, number][] = [];
 
@@ -107,15 +107,27 @@ export class Field {
     }
   }
 
-  /** Shows a region's tree line beyond the hedge (M9: Region 1's pines, the Riverlands' leafy trees). */
-  setRegion(region: number): void {
-    const list = TREE_LINES[region] ?? TREE_LINES[1]!;
-    if (!this.kit || region === this.region) return;
-    this.region = region;
-    (this.groundMesh.material as THREE.MeshLambertMaterial).color.setHex(GROUND_TINT[region] ?? 0xffffff);
+  /**
+   * Shows the tree line beyond the hedge: a Region 1 battle's own (1.1.0, `BATTLE_TREE_LINES`), else its region's
+   * (M9: Region 1's pines, the Riverlands' leafy trees), and the region's ground tint (a battle's look may set its own,
+   * `setGroundTint`).
+   */
+  setRegion(region: number, battleId: number | null = null): void {
+    const own = battleId !== null ? BATTLE_TREE_LINES[battleId] : undefined;
+    const key = own ? `b${battleId}` : `r${region}`;
+    const list = own ?? TREE_LINES[region] ?? TREE_LINES[1]!;
+    if (!this.kit) return;
+    this.setGroundTint(GROUND_TINT[region] ?? 0xffffff);
+    if (key === this.treesKey) return;
+    this.treesKey = key;
     if (this.trees) this.group.remove(this.trees);
     this.trees = this.kit.build(list, (x, z) => this.heightAt(x, z)).group;
     this.group.add(this.trees);
+  }
+
+  /** A tint multiplied over the meadow's colours (white leaves it as it is). */
+  setGroundTint(tint: number): void {
+    (this.groundMesh.material as THREE.MeshLambertMaterial).color.setHex(tint);
   }
 
   /** Shows a battle's landmark (GDD §13.2), or none. From Region 2, its stream gets reeds and lilies. */

@@ -225,7 +225,9 @@
   animation: hud-hurt 0.8s ease-in-out infinite;
 }
 
-.btn-next {
+/* In a break, the way to the flag (1.1.0): a small see-through label at the bottom edge, not a button. The gold ring
+   on the field, the footprints and the edge arrow do the leading; this names it. */
+.hud-guide {
   position: absolute;
   left: 50%;
   bottom: calc(var(--safe-bottom) + 20 * var(--s) * 1px);
@@ -233,39 +235,45 @@
   display: flex;
   align-items: center;
   gap: calc(8 * var(--s) * 1px);
-  min-height: max(56px, calc(56 * var(--s) * 1px));
-  padding: 0 calc(22 * var(--s) * 1px);
-  border: 0;
+  max-width: calc(100% - 32px);
+  box-sizing: border-box;
+  padding: calc(8 * var(--s) * 1px) calc(16 * var(--s) * 1px);
   border-radius: 999px;
-  background: var(--primary);
-  color: var(--ink);
-  font-size: calc(20 * var(--s) * 1px);
+  background: var(--panel);
+  color: var(--cream);
+  font-size: calc(18 * var(--s) * 1px);
   font-weight: 600;
-  cursor: pointer;
-  pointer-events: auto;
-  animation: next-breathe 1.6s ease-in-out infinite;
+  line-height: 1.2;
+  pointer-events: none;
+  animation: guide-breathe 1.8s ease-in-out infinite;
 }
 
-.btn-next-icon {
+.hud-guide-icon {
   display: inline-grid;
+  flex: none;
   width: calc(22 * var(--s) * 1px);
   height: calc(22 * var(--s) * 1px);
+  color: var(--gold);
 }
 
-.btn-next-icon svg {
+.hud-guide-icon svg {
   width: 100%;
   height: 100%;
 }
 
-@keyframes next-breathe {
+@keyframes guide-breathe {
   50% {
-    transform: translateX(-50%) scale(1.04);
+    opacity: 0.8;
   }
 }
 
-/* Portrait: above the thumbs (GDD §4.7). */
-#game.is-portrait .btn-next {
-  bottom: calc(var(--safe-bottom) + 34%);
+/* Portrait: above the thumbs and under the hero's feet (GDD §4.7), and clear of the action pad's buttons on either
+   side (64 px and their margin), so on a narrow phone it wraps rather than run under the gun button. */
+#game.is-portrait .hud-guide {
+  bottom: calc(var(--safe-bottom) + 25%);
+  max-width: calc(100% - 2 * (max(64px, 64 * var(--s) * 1px) + 14 * var(--s) * 1px + max(var(--safe-left), var(--safe-right))));
+  padding: calc(7 * var(--s) * 1px) calc(12 * var(--s) * 1px);
+  font-size: calc(16 * var(--s) * 1px);
 }
 
 .key-cap {
@@ -332,30 +340,14 @@
   pointer-events: none;
 }
 
-/* With the shop docked, the field's own HUD steps back: the shop shows the gold, a break needs no bars, and the Next
-   wave button moves into the part of the screen still showing the field. */
+/* With the shop docked, the field's own HUD steps back: the shop shows the gold and a break needs no bars. */
 #game.is-shop-open .hud-top,
 #game.is-shop-open .hud-gold,
 #game.is-shop-open .hud-health,
 #game.is-shop-open .nameplate,
-#game.is-shop-open .action-pad {
+#game.is-shop-open .action-pad,
+#game.is-shop-open .hud-guide {
   display: none;
-}
-
-#game.is-shop-open:not(.is-portrait) .btn-next {
-  left: calc((100% - var(--shop-w) - var(--shop-right)) / 2);
-  /* M11: a longer "Next wave" (Italian, Spanish) wraps rather than reach under the shop on a small phone. */
-  max-width: calc(100% - var(--shop-w) - var(--shop-right) - var(--safe-left) - 16px);
-  box-sizing: border-box;
-}
-
-.btn-next-text {
-  line-height: 1.1;
-  text-align: left;
-}
-
-#game.is-shop-open.is-portrait .btn-next {
-  bottom: calc(min(62%, 70% - 70px) + var(--safe-bottom) + 12px);
 }
 
 

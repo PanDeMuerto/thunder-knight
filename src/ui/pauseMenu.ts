@@ -11,9 +11,11 @@ export interface PauseHooks {
   onResume(): void;
   onRetreat(): void;
   onSettings(settings: Settings): void;
+  /** Reset progress, confirmed: the save goes and the game starts over (settings are kept). */
+  onReset(): void;
 }
 
-type View = 'pause' | 'confirm' | 'settings' | 'credits';
+type View = 'pause' | 'confirm' | 'settings' | 'credits' | 'reset';
 
 /**
  * The pause card and settings (GDD §15.7): Resume first, Settings, and Back to map in a battle (it asks first; gold is
@@ -59,10 +61,10 @@ export class PauseMenu {
     this.card.querySelector<HTMLElement>('.setting-select')?.focus({ preventScroll: true });
   }
 
-  /** Esc: from settings or the question back to the pause card; from the pause card, resume. */
+  /** Esc: from settings or the question back to the pause card; from credits or Reset's question, back to settings. */
   back(): void {
     if (this.view === 'pause') this.hooks.onResume();
-    else this.render(this.view === 'credits' ? 'settings' : 'pause');
+    else this.render(this.view === 'credits' || this.view === 'reset' ? 'settings' : 'pause');
   }
 
   private render(view: View): void {
@@ -89,6 +91,12 @@ export class PauseMenu {
       }
       el('p', 'card-text', this.card, t('credits.rest'));
       this.button(t('settings.back'), 'btn-main', () => this.render('settings'));
+    } else if (view === 'reset') {
+      // Keeping your progress is the big, first button; starting over is the small one under it.
+      el('h2', 'card-title', this.card, t('reset.title'));
+      el('p', 'card-text', this.card, t('reset.text'));
+      this.button(t('reset.no'), 'btn-main', () => this.render('settings'));
+      this.button(t('reset.yes'), 'btn-second btn-danger', () => this.hooks.onReset());
     } else {
       this.renderSettings();
     }
@@ -174,6 +182,10 @@ export class PauseMenu {
     credits.type = 'button';
     el('span', '', credits, t('settings.credits'));
     credits.addEventListener('click', () => this.render('credits'));
+    const reset = el('button', 'setting setting-reset', list);
+    reset.type = 'button';
+    el('span', '', reset, t('settings.reset'));
+    reset.addEventListener('click', () => this.render('reset'));
     this.button(t('settings.back'), 'btn-main', () => this.render('pause'));
   }
 

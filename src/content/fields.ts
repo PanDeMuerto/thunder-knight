@@ -190,6 +190,78 @@ export const TREE_LINES: Record<number, Placement[]> = {
   ],
 };
 
+/**
+ * Region 1's battles each get their own tree line (1.1.0), so neighbouring battles read as different places: The
+ * Mill keeps the region's cone pines; Turnip Field's farm is ringed by leafy round trees (Quaternius' round tree, moved
+ * into the first download for it); Old Stone Bridge stands in deep pinewood, two rows; Hollow Farm mixes low pines
+ * with a few round trees. Region 1 pieces only (the first download: `kitLater.json`, `tests/kitSplit.test.ts`).
+ * Grudge's Hill keeps the region's line.
+ */
+export const BATTLE_TREE_LINES: Record<number, Placement[]> = {
+  2: [
+    ...treeLine(['treeRound', 'treeRound', 'treesSmall', 'treeRound']).map((p) => ({ ...p, size: (p.size ?? 1) * (p.piece === 'treeRound' ? 1.35 : 1) })),
+    ...treeLine(['treeRound', 'treesSmall', 'treeRound', 'treeRound']).map((p) => ({ ...p, x: p.x + (Math.abs(p.x) > 60 ? Math.sign(p.x) * 6 : 9), z: p.z + (Math.abs(p.x) > 60 ? 9 : 6), size: (p.size ?? 1) * (p.piece === 'treeRound' ? 1.2 : 0.9) })),
+  ],
+  3: [
+    ...treeLine(['treesBLarge', 'treesBLarge', 'treesBMedium', 'treesBLarge']),
+    ...treeLine(['treesBMedium', 'treesBLarge', 'treesBLarge', 'treesBMedium']).map((p) => ({ ...p, x: p.x + (Math.abs(p.x) > 60 ? Math.sign(p.x) * 7 : 9), z: p.z + (Math.abs(p.x) > 60 ? 9 : 7), size: (p.size ?? 1) * 1.15 })),
+  ],
+  4: [
+    ...treeLine(['treesBMedium', 'treesSmall', 'treeRound', 'treesSmall']),
+    ...treeLine(['treesSmall', 'treeRound', 'treesBMedium', 'treesSmall']).map((p) => ({ ...p, x: p.x + (Math.abs(p.x) > 60 ? Math.sign(p.x) * 6 : 9), z: p.z + (Math.abs(p.x) > 60 ? 9 : 6), size: (p.size ?? 1) * 0.9 })),
+  ],
+};
+
+/**
+ * A battle's light and air (1.1.0): the sky's top and horizon, the fog (which the far field fades into), the sun's
+ * colour and strength, the soft fill from sky and ground, and a tint over the meadow. Region 1's five battles each
+ * have their own time of day, so the first minutes of the game visit five places, not one; everything else keeps the
+ * look the game always had (`DEFAULT_LOOK`). Soft colours only (feedback-calm-visuals); red against blue must still read
+ * at a glance.
+ */
+export interface FieldLook {
+  skyTop: number;
+  skyHorizon: number;
+  fog: number;
+  sun: number;
+  sunPower: number;
+  fillSky: number;
+  fillGround: number;
+  fillPower: number;
+  /** Multiplied over the meadow's colours: white leaves it as it is. */
+  ground: number;
+}
+
+export const DEFAULT_LOOK: FieldLook = {
+  skyTop: 0x6fa8e0,
+  skyHorizon: 0xd6e8ee,
+  fog: 0xcfe0e4,
+  sun: 0xfff0d8,
+  sunPower: 2.2,
+  fillSky: 0xdcecff,
+  fillGround: 0x6f7a4a,
+  fillPower: 1.3,
+  ground: 0xffffff,
+};
+
+export const BATTLE_LOOKS: Record<number, Partial<FieldLook>> = {
+  // The Mill: a clear spring morning (the look the game always had).
+  1: {},
+  // Turnip Field: harvest noon, warm and bright, the grass a little drier.
+  2: { skyTop: 0x74abe2, skyHorizon: 0xeae7d3, fog: 0xe2e0cd, sun: 0xfff1c8, sunPower: 2.35, fillSky: 0xf0f0f6, fillGround: 0x7d7c46, ground: 0xf6f1d4 },
+  // Old Stone Bridge: a cool, misty river morning, the grass lusher and bluer.
+  3: { skyTop: 0x88a8c4, skyHorizon: 0xd9e3e6, fog: 0xd1dcdf, sun: 0xf3f5ff, sunPower: 1.85, fillSky: 0xdbe7f3, fillGround: 0x5e7459, fillPower: 1.45, ground: 0xe4f1e8 },
+  // Hollow Farm: a golden late afternoon.
+  4: { skyTop: 0x7ca5d3, skyHorizon: 0xf2dcb6, fog: 0xebd9bb, sun: 0xffd9a2, sunPower: 2.4, fillSky: 0xf4e6d2, fillGround: 0x7b6b42, ground: 0xf3e6c2 },
+  // Grudge's Hill: a heavy evening under the Baron's banners, the light low and warm, the sky slate.
+  5: { skyTop: 0x62739a, skyHorizon: 0xd9c6c0, fog: 0xcbbfc1, sun: 0xffcfae, sunPower: 2.0, fillSky: 0xcdd3e8, fillGround: 0x5f5c4a, fillPower: 1.3, ground: 0xdfe0c8 },
+};
+
+/** The look for a battle on a region's field (`DEFAULT_LOOK`, the region's ground tint, then the battle's own). */
+export function fieldLook(battleId: number | null, region = 1): FieldLook {
+  return { ...DEFAULT_LOOK, ground: GROUND_TINT[region] ?? 0xffffff, ...(battleId ? BATTLE_LOOKS[battleId] : undefined) };
+}
+
 /** The Iron Keep on the northern skyline (Region 4): the castle, its walls and two towers, about 130 m out. */
 function ironKeep(): Placement[] {
   return [
@@ -291,17 +363,54 @@ export const REGION1_BASE: Placement[] = [
  * enemies never walk: the south-west behind the Queen's camp, or beyond the north hedge for the Baron's camp.
  */
 export const LANDMARKS: Record<number, Placement[]> = {
-  // The windmill's sails face the field.
-  1: [P('windmill', -34, 20, 0.6 + Math.PI / 2, 1, true), P('homeA', -44, 30, 2.4, 1, true), P('lumber', -28, 26, 0.2), P('wheelbarrow', -30, 15, 1)],
+  // The windmill's sails face the field. 1.1.0: a second, bigger mill and the miller's house on the north-west
+  // skyline (where the fight is watched from), and a cottage over the east hedge.
+  1: [
+    P('windmill', -34, 20, 0.6 + Math.PI / 2, 1, true),
+    P('homeA', -44, 30, 2.4, 1, true),
+    P('lumber', -28, 26, 0.2),
+    P('wheelbarrow', -30, 15, 1),
+    P('windmill', -44, -72, 2.6, 1.3),
+    P('homeA', -31, -69, 3.4, 1),
+    P('lumber', -37, -66, 0.3),
+    P('homeB', 65, -30, -Math.PI / 2, 1),
+    P('wheelbarrow', 63.5, -22, 0.6),
+  ],
+  // 1.1.0: the farm itself on the north-east skyline (two farmhouses, a well, fences, sacks and lumber), and a
+  // shepherd's cottage over the west hedge.
   2: [
     ...rows('carrot', -34, 24, 11, 8, 1.1, 1.3),
     ...rows('wheat', -34, 38, 11, 7, 0.9, 1.1),
     P('homeB', -48, 40, 2.6, 1, true),
     P('fenceWood', -24, 27, Math.PI / 2, 1),
     P('fenceWood', -24, 33, Math.PI / 2, 1),
+    P('homeB', 42, -71, 3.3, 1.15),
+    P('homeA', 54, -66, 3.9, 1.1),
+    P('well', 33, -66, 0, 1),
+    P('fenceWood', 26, -64, 0, 1),
+    P('fenceWood', 20, -64, 0, 1),
+    P('sack', 36.5, -64.5, 0.4),
+    P('sack', 37.6, -65.2, 1.2),
+    P('lumber', 48, -64, 0.1),
+    P('homeA', -65, -18, Math.PI / 2, 1),
+    P('fenceWood', -63, -27, Math.PI / 2, 1),
   ],
-  // The bridge spans the stream (STREAMS) where it runs south along the west side.
-  3: [P('bridge', -40, 26, Math.PI / 2, 1.4, true), P('watermill', -50, 36, 2.2, 1, true), P('rockB', -31, 32, 0.7, 1.3, true)],
+  // The bridge spans the stream (STREAMS) where it runs south along the west side. 1.1.0: the stream now comes down
+  // from the north-west hills, boulders along its banks, and the old ford-keeper's cottage beyond the north hedge.
+  3: [
+    P('bridge', -40, 26, Math.PI / 2, 1.4, true),
+    P('watermill', -50, 36, 2.2, 1, true),
+    P('rockB', -31, 32, 0.7, 1.3, true),
+    P('rockA', -27, -50, 0.4, 0.9),
+    P('rockC', -24, -38, 1.9, 0.8),
+    P('rockB', -37, -30, 2.7, 0.7),
+    P('homeB', -40, -71, 2.9, 1.1),
+    P('watermill', 46, -71, 3.6, 1.1),
+    P('rockA', 64, -10, 1.1, 1.3),
+    P('rockC', 65, 6, 0.3, 1.2),
+  ],
+  // 1.1.0: Hollow Farm's farmstead over the east hedge (house, barn-house, well, fences, crates), and its windmill far
+  // to the north-east.
   4: [
     P('homeA', -34, 24, 0.9, 1, true),
     P('homeB', -44, 34, 2.8, 1, true),
@@ -309,8 +418,17 @@ export const LANDMARKS: Record<number, Placement[]> = {
     P('fenceWood', -26, 20, 0, 1),
     P('fenceWood', -21, 20, 0, 1),
     P('crate', -38, 18, 0.4),
+    P('homeA', 65, -16, -Math.PI / 2, 1.1),
+    P('homeB', 66, 6, -Math.PI / 2 + 0.3, 1.1),
+    P('well', 63, -5, 0, 1),
+    P('fenceWood', 63, -30, Math.PI / 2, 1),
+    P('fenceWood', 63, 18, Math.PI / 2, 1),
+    P('crate', 63.5, 13, 0.5),
+    P('barrel', 63.2, -24, 0),
+    P('windmill', 50, -73, 3.4, 1.2),
   ],
-  // The Baron's camp on the far side: his tower, tents and red flags beyond the north hedge.
+  // The Baron's camp on the far side: his tower, tents and red flags beyond the north hedge. 1.1.0: his red flags
+  // line both side hedges too, and a tent stands over each: his army is all round the hill.
   5: [
     P('towerRed', -30, -72, 0.4, 1.2),
     P('tent', -16, -68, 0.8),
@@ -318,6 +436,12 @@ export const LANDMARKS: Record<number, Placement[]> = {
     P('tent', 26, -70, 1.4),
     P('flagRed', -6, -66, 0),
     P('flagRed', 6, -66, 0),
+    P('flagRed', -63, -44, 0),
+    P('flagRed', -63, -20, 0),
+    P('flagRed', 63, -44, 0),
+    P('flagRed', 63, -20, 0),
+    P('tent', -65, -32, Math.PI / 2),
+    P('tent', 65, -32, -Math.PI / 2),
   ],
   // Region 2, the Riverlands (M9 part 1; their own field kit comes later in M9). Ford of Reeds: a wide river down the
   // west side, crossed by stepping stones, with reeds (tall grass) on both banks.
@@ -525,8 +649,12 @@ export const STREAMS: Record<number, { points: readonly [number, number][]; widt
     ],
     width: 7,
   },
+  // 1.1.0: it comes down from the north-west, past the field's corner, so the fight is watched with the river beside it.
   3: {
     points: [
+      [-22, -66],
+      [-27, -48],
+      [-33, -28],
       [-37, -6],
       [-39, 8],
       [-40, 26],

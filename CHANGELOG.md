@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.0 (2026-11-25): walk to the flag, five different places, a smoother run
+
+- **Walk back to the flag to start the next wave.** The Next wave button is gone: after a wave, Rosie's truck is
+  shown first; once you've shopped (or after a few seconds), a gold ring at the foot of the banner, footprints, an
+  arrow at the screen's edge and a small "Go to the flag" lead you back, and standing on the ring starts the wave.
+  Enter still does it on a keyboard.
+- **Fewer ads:** an interstitial now comes once every four battles, between battles, and never when a wave starts.
+- **The first five battles each look like their own place:** a spring morning at the Mill, harvest noon among the
+  farm's round trees at Turnip Field, a misty river morning in the pinewood at Old Stone Bridge, a golden afternoon
+  at Hollow Farm, and a heavy evening under the Baron's banners at Grudge's Hill, each with its own buildings on the
+  skyline and the flanks.
+- **The hero runs smoothly:** his upper body no longer snaps and twists every second; he holds his aim steadily while
+  running in any direction.
+- **Reset progress** in Settings (it asks first): start the campaign again from Battle 1; your settings are kept.
+
 ## 1.0.0 (2026-11-16): the release candidate (M12)
 
 - The first full release for Poki: all twenty battles, the ending, Last Stand, eleven languages. Nothing in the game

@@ -268,3 +268,10 @@ army.banner|Stendardo
 army.banner.note|+20% di salute dello stendardo
 error.start|Il gioco non è partito su questo dispositivo. Prova un altro browser o aggiorna questo.
 error.noSave|In questa finestra del browser i progressi non si possono salvare.
+# 1.1.0: walk to the flag, reset progress
+goFlag|Vai alla bandiera
+settings.reset|Azzera i progressi
+reset.title|Ricominciare da capo?
+reset.text|Oro, armi e battaglie vinte andranno persi. Le impostazioni restano.
+reset.yes|Ricomincia
+reset.no|Tieni i progressi

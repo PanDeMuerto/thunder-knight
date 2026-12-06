@@ -39,6 +39,10 @@ export interface LaneSpec {
 export class Markers {
   readonly group = new THREE.Group();
   private readonly ring: THREE.Mesh;
+  /** The flag's start pad in a break (1.1.0): a gold ring, and a soft disc filling it while the hero stands on it. */
+  private readonly pad: THREE.Mesh;
+  private readonly padFill: THREE.Mesh;
+  private padRadius = 1;
   private readonly dots: THREE.InstancedMesh;
   private readonly lane: THREE.InstancedMesh;
   private time = 0;
@@ -86,7 +90,29 @@ export class Markers {
     );
     this.cone.count = 0;
     this.cone.frustumCulled = false;
-    this.group.add(this.ring, this.dots, this.lane, this.cone);
+    const padRing = new THREE.RingGeometry(0.86, 1, 56);
+    padRing.rotateX(-Math.PI / 2);
+    this.pad = new THREE.Mesh(padRing, new THREE.MeshBasicMaterial({ color: 0xf2c94c, transparent: true, opacity: 0.85, depthWrite: false }));
+    const disc = new THREE.CircleGeometry(0.86, 48);
+    disc.rotateX(-Math.PI / 2);
+    this.padFill = new THREE.Mesh(disc, new THREE.MeshBasicMaterial({ color: 0xf7dc8a, transparent: true, opacity: 0.4, depthWrite: false }));
+    this.pad.visible = this.padFill.visible = false;
+    this.group.add(this.ring, this.dots, this.lane, this.cone, this.pad, this.padFill);
+  }
+
+  /**
+   * The flag's start pad at (x, z), `radius` metres, filling as `progress` goes 0 to 1 (the hero standing on it);
+   * null hides it.
+   */
+  setPad(pad: { x: number; z: number; radius: number } | null, progress = 0): void {
+    this.pad.visible = !!pad;
+    this.padFill.visible = !!pad && progress > 0;
+    if (!pad) return;
+    const y = this.heightAt(pad.x, pad.z) + 0.07;
+    this.pad.position.set(pad.x, y, pad.z);
+    this.padFill.position.set(pad.x, y - 0.01, pad.z);
+    this.padRadius = pad.radius;
+    this.padFill.scale.setScalar(pad.radius * Math.min(1, Math.max(0.05, progress)));
   }
 
   /** The lanes charges will run down, each from (x, z) along a unit direction; an empty list hides them. */
@@ -121,6 +147,7 @@ export class Markers {
       const s = 1 + Math.sin(this.time * 3) * 0.04;
       this.ring.scale.x = this.ring.scale.z = this.ring.scale.y * s;
     }
+    if (this.pad.visible) this.pad.scale.setScalar(this.padRadius * (1 + Math.sin(this.time * 3) * 0.04));
     this.updateLane();
     this.updateCones();
     const t = this.trail;

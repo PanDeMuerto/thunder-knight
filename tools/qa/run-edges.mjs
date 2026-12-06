@@ -82,20 +82,16 @@ const onScreen = (page) =>
     const canvas = document.querySelector('#view');
     const c = canvas.getBoundingClientRect();
     const out = [];
-    for (const sel of ['.hud-gold', '.hud-top', '.hud-health', '.btn-pause', '.btn-next', '.shop', '.action-pad .btn']) {
+    for (const sel of ['.hud-gold', '.hud-top', '.hud-health', '.btn-pause', '.hud-guide', '.shop', '.action-pad .btn']) {
       for (const node of document.querySelectorAll(sel)) {
         const r = node.getBoundingClientRect();
         if (r.width === 0 || r.height === 0 || getComputedStyle(node).visibility === 'hidden') continue;
         if (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1) out.push(`${sel} off screen`);
       }
     }
-    const shop = document.querySelector('.shop');
-    const next = document.querySelector('.btn-next:not(.is-hidden)');
-    if (shop && next && window.__game.shop.isOpen) {
-      const a = shop.getBoundingClientRect();
-      const b = next.getBoundingClientRect();
-      if (b.width > 0 && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) out.push('Next wave under the shop');
-    }
+    // 1.1.0: the "Go to the flag" label never shows while the shop is open.
+    const guide = document.querySelector('.hud-guide');
+    if (guide && window.__game.shop.isOpen && guide.getBoundingClientRect().width > 0) out.push('"Go to the flag" over the shop');
     return { canvas: [Math.round(c.width), Math.round(c.height)], window: [W, H], problems: out };
   });
 
@@ -145,8 +141,8 @@ const onScreen = (page) =>
     const g = window.__game;
     g.setSettings({ ...g.settings, reducedMotion: true });
     await new Promise((r) => setTimeout(r, 50));
-    const next = document.querySelector('.btn-next');
-    const on = { cls: document.getElementById('game').classList.contains('is-reduced-motion'), duration: getComputedStyle(next).animationDuration };
+    const guide = document.querySelector('.hud-guide');
+    const on = { cls: document.getElementById('game').classList.contains('is-reduced-motion'), duration: getComputedStyle(guide).animationDuration };
     g.setSettings({ ...g.settings, reducedMotion: false });
     return on;
   });
@@ -201,7 +197,7 @@ const onScreen = (page) =>
   s = await state(page);
   let screen = await onScreen(page);
   check(s.portrait && s.shop, `phone: turned to portrait mid-shop, the shop stays open (${JSON.stringify(s)})`);
-  check(screen.problems.length === 0 && screen.canvas[0] === 390, `phone: the shop and HUD on screen, Next wave clear of the shop (${JSON.stringify(screen)})`);
+  check(screen.problems.length === 0 && screen.canvas[0] === 390, `phone: the shop and HUD on screen, nothing over the shop (${JSON.stringify(screen)})`);
   await page.setViewportSize({ width: 844, height: 390 });
   await page.waitForTimeout(900);
   s = await state(page);

@@ -21,8 +21,63 @@ Each milestone ends with something testable. The **Exit** list is the definition
 | M9 | Regions 2–4 | B6–B20: enemies, bosses, guns, allies, support, swap, three new field kits | 3–4 | ✅ Done (0.20.0) |
 | M10 | Ending and Last Stand | Final boss, ending, Last Stand mode | 1 | ✅ Done (0.22.0) |
 | M11 | Polish and performance | Tiers, phone perf, loading, size, 11 languages, accessibility, credits | 2 | ✅ Done (0.25.0) |
-| M12 | Poki release | Thumbnails, store texts, screenshots, checklist, zip; the owner uploads | 1 | 🟨 1.0.0 on Poki: playtest and Player Fit Test started 23 Nov; results pending |
-| M13+ | Live operations | Updates every 1–2 weeks per GDD §20 | ongoing | ⬜ |
+| M12 | Poki release | Thumbnails, store texts, screenshots, checklist, zip; the owner uploads | 1 | ✅ 1.0.0 on Poki; Player Fit Test passed (4m 17s) |
+| M13+ | Live operations | Updates every 1–2 weeks per GDD §20 | ongoing | 🟨 1.1.0 on Poki (25 Nov): 25/25 Inspector rows, playtest and Player Fit Test running |
+
+## Status on 25 Nov 2026 (version 1.1.0: the owner's first changes after Poki's tests)
+
+The owner asked for: a GitHub repository with the game; Reset in Settings; the hero's run fixed (clipping, not
+looping); the next wave started by walking to the flag, with the way shown each time; interstitials cut to one every
+4 battles; more variety between the first battles; and a read of Poki's playtest with proposals for more playtime.
+
+**Done:**
+- **GitHub:** https://github.com/PanDeMuerto/thunder-knight (public, the owner's choice; the licensed audio packs'
+  files are in it, which the owner accepted). First commit = 1.0.0 as uploaded; `.gitignore` keeps release zips and
+  review output out, but keeps `release/poki-submission/` and the review scripts in `qa-output/m*/`. CI
+  (`.github/workflows/ci.yml`: lint, test, build) runs on every push.
+- **The run:** KayKit's `1H_Ranged_Aiming` raises the gun over its first 0.4 s (head and chest swing about 45°);
+  played as a loop it snapped back every 1.07 s, so the torso twisted and popped all the time, worst while running.
+  The aim is now held on its settled frame (`HERO_LOOK.aimHold`, 0.8 s), and the gun is fitted to that pose (it was
+  fitted to the clip's first frame). Checked frame by frame from the side and the game camera, running forward,
+  diagonally, sideways, back and turning (`qa-output/m12/hero-run.mjs`, `hero-twist-dbg.mjs`, `aim-frames.mjs`).
+- **The flag starts the next wave** (`state/flagStart.ts`, tested; `FLAG_PAD` in `content/tuning.ts`): a gold pad
+  at the banner's foot, camp side. It arms once the hero is 3 m clear (a wave never starts under a hero already
+  standing there), and standing on it 0.45 s starts the wave. The way is led: the truck first (its arrow, as before),
+  then, after a shop visit or 8 s, the pad, footprints from the hero, a gold edge arrow and a small "Go to the flag"
+  label at the bottom (not a button). The Next wave button is gone; Enter still works on a keyboard. Battle 1's
+  `nextwave` step now says "Go to the flag" with footprints. `qa-output/m12/flag.mjs` checks it on desktop and a phone.
+- **Interstitials:** none at wave starts (`ADS.commercialOnNextWave` false); one on leaving a result card once 4
+  battles have been finished since the last (`ADS.commercialEveryBattles`, Battle 1 counted, never shown in it).
+- **Variety in Battles 1–5:** each has its own light and air (`BATTLE_LOOKS`, `Stage.setLook`: spring morning,
+  harvest noon, misty river morning, golden afternoon, slate evening), its own tree line (`BATTLE_TREE_LINES`;
+  Quaternius' round tree moved into the first download for Turnip Field, +37 KB), and set pieces where the fight is
+  watched from: the north skyline and the flanks (a second windmill, the farm, the river from the north-west hills and
+  the ford-keeper's cottage, Hollow Farm's farmstead, the Baron's flags round Grudge's Hill). Region 1 pieces only
+  (`tests/kitSplit.test.ts` now includes the battle tree lines). Before and after: `qa-output/m12/fields-now.png`,
+  `fields-v2.png`; mid-wave: `wave-b1…b5-d1280.png`.
+- **Reset progress** in Settings, with a question first (keep is the big first button): the save is cleared,
+  settings kept, the page reloads into Battle 1's script.
+- **Poki's results and 12 proposals:** `docs/poki-results.md`.
+- **Found on the way:** on a phone held upright, Rosie's shop is a bottom sheet over the move stick, so after buying a
+  player must tap Close before walking to the flag (the old Next wave button sat above the sheet). Battle 1's first
+  purchase now closes the shop by itself; later breaks keep Close (walking out still closes it in landscape and on a
+  computer). Worth watching in the next playtest.
+- **QA on 1.1.0:** `npm test` (159), lint, typecheck; `qa` (Battle 1 by real input, desktop and a portrait phone,
+  walking to the flag both breaks); `qa:poki` (no interstitial at the flag, one on the 4th battle's card, rewarded
+  rules); `qa:hud` (19 screens, every language, the biggest HUD: clean after narrowing the label on a 320 px phone);
+  `qa:edges`; `qa:battles` (Battles 1–20, every break started at the flag, 5 interstitials in the campaign; Battle 20
+  lost its first try again and won the retry); `perf` on Battle 3 (all tiers far over budget, 85–89 draw calls);
+  draw calls 81–93 in Battles 2–5; `noise.py` 13.6 → 14.4 grain, within the later regions' range; build 1,965 KB first
+  download of 3,584, 4,910 KB in all; `qa:build` on the zip, also with Poki's real SDK. Zips
+  `release/thunder-knight-1.1.0-poki.zip` and `-itch.zip` (4,807 KB each).
+
+**Uploaded (25 Nov, the owner's request):** 1.1.0 is on Poki as version `8b6efb1d-194c-4de5-a898-b2cd0dbe32b9`;
+all 25 Inspector rows ticked against checks (`docs/release-checklist.md`, last section); a playtest (10 recordings)
+and a Player Fit Test (500 gameplays) are running.
+
+**Next:** read 1.1.0's Player Fit Test and recordings against 1.0.0's (4m 17s; the flag's extra walk is the change
+to watch, since walks were where Battle 1 lost players), then the next version from the owner's pick of the
+proposals in `docs/poki-results.md`.
 
 ## Status on 16 Nov 2026 (version 1.0.0, M12: the release candidate and its store package)
 

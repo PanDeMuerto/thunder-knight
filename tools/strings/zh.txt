@@ -268,3 +268,10 @@ army.banner|军旗
 army.banner.note|军旗生命 +20%
 error.start|游戏无法在此设备上启动。请换一个浏览器，或更新当前浏览器。
 error.noSave|此浏览器窗口无法保存进度。
+# 1.1.0: walk to the flag, reset progress
+goFlag|前往旗帜
+settings.reset|重置进度
+reset.title|重新开始？
+reset.text|所有金币、枪械和已赢得的战斗都会丢失。设置会保留。
+reset.yes|重新开始
+reset.no|保留进度

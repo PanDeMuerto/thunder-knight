@@ -33,6 +33,11 @@ export const HERO_LOOK = {
   cloth: { from: 70, to: 175, hue: 24, saturation: 1.3, light: 2.4 },
   /** The run clip's ground speed at the hero's size, m/s (the legs keep pace with it). */
   runSpeed: 4.2,
+  /**
+   * Seconds into KayKit's `1H_Ranged_Aiming` where the aim has settled. The clip raises the gun over its first 0.4 s
+   * (head and chest swing about 45°); looped, that swing snapped back every second. The body holds this frame instead.
+   */
+  aimHold: 0.8,
   /** Gun parts darker than this (linear lightness) are lifted to it: black guns vanish against the hood and gloves. */
   gunFloor: 0.045,
   /** The machine gun's added drum magazine, in the gun's own units (x along the barrel, y up). */

@@ -268,3 +268,10 @@ army.banner|Banner
 army.banner.note|+20 % Bannerleben
 error.start|Das Spiel konnte auf diesem Gerät nicht starten. Versuch einen anderen Browser oder aktualisiere diesen.
 error.noSave|In diesem Browserfenster kann der Fortschritt nicht gespeichert werden.
+# 1.1.0: walk to the flag, reset progress
+goFlag|Geh zur Fahne
+settings.reset|Fortschritt zurücksetzen
+reset.title|Neu anfangen?
+reset.text|Gold, Waffen und gewonnene Schlachten gehen verloren. Einstellungen bleiben.
+reset.yes|Neu anfangen
+reset.no|Fortschritt behalten

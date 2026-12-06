@@ -268,3 +268,10 @@ army.banner|Estandarte
 army.banner.note|+20% de vida do estandarte
 error.start|O jogo não conseguiu iniciar neste aparelho. Tente outro navegador ou atualize este.
 error.noSave|O progresso não pode ser salvo nesta janela do navegador.
+# 1.1.0: walk to the flag, reset progress
+goFlag|Vá até a bandeira
+settings.reset|Reiniciar progresso
+reset.title|Começar de novo?
+reset.text|Ouro, armas e batalhas vencidas serão perdidos. As configurações ficam.
+reset.yes|Começar de novo
+reset.no|Manter meu progresso

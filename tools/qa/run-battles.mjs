@@ -1,13 +1,14 @@
 // Plays the campaign end to end with a scripted player (milestones M3 exit):
 // - a new player starts straight in Battle 1; the bot walks up to the banner, shoots the nearest enemies, throws
-//   grenades at clumps, walks to Rosie's truck in each break, buys the Recommended item and starts the next wave
+//   grenades at clumps, walks to Rosie's truck in each break, buys the Recommended item and walks back to the flag,
+//   which starts the next wave (1.1.0)
 // - victory → the card → Continue → the map → Fight! → Battles 2 to 12 (shield walls, Sir Grudge, riders, firebrands,
 //   men-at-arms, the War Wagon, Brutes, battering rams, catapults, the Siege Tower; the bot calls its support when foes
 //   are near)
 // - a deliberate defeat (the bot stands still), the defeat card, Retry
 // - a reload keeps gold and purchases and lands on the map
-// - Poki: gameplay only during waves, starts and stops alternate, no ad in Battle 1, interstitials from Battle 2
-//   (Next wave, Continue), no rewarded ad unless chosen, no console errors
+// - Poki: gameplay only during waves, starts and stops alternate, no ad in Battle 1, an interstitial once every 4
+//   battles (on Continue), no rewarded ad unless chosen, no console errors
 // The page's loop is stepped (no drawing during play, for speed). Never takes the owner's mouse.
 // Needs `npm run dev` (port 5180). Usage: node tools/qa/run-battles.mjs
 import { launch, openStepped } from './stepper.mjs';
@@ -62,10 +63,16 @@ window.__bot = (g, idle) => {
         g.battle.equipHand();
       }
     }
-    if (window.__bought) { window.__breakWait = (window.__breakWait || 0) + 1; if (window.__breakWait > 20) { g.input.pressed.add('next'); window.__breakWait = 0; } }
+    if (window.__bought) {
+      // 1.1.0: back to the flag; standing on its pad starts the next wave (Enter only if the walk takes far too long).
+      window.__breakWait = (window.__breakWait || 0) + 1;
+      __botKeys(g, 0 - h.x, -8.2 - h.z);
+      if (window.__breakWait > 900) { g.input.pressed.add('next'); window.__breakWait = 0; window.__flagMisses = (window.__flagMisses || 0) + 1; }
+    }
     return b.phase;
   }
   window.__bought = false;
+  window.__breakWait = 0;
   if (b.phase !== 'wave' && b.phase !== 'ready') { g.input.keys.clear(); g.input.fireHeld = false; return b.phase; }
   // A defender: the enemy nearest the banner first (the boss and captains when close), from the hill in front of it.
   const sim = g.crowd.sim; const bodies = g.crowd.bodies; let t = -1, bestScore = Infinity;
@@ -278,8 +285,10 @@ check(!playFlow.some((n, i) => i > 0 && n === playFlow[i - 1]), `Poki: starts an
 const isAd = (n) => n === 'commercialBreak' || n === 'rewardedBreak';
 check(names.slice(0, afterBattle1).filter(isAd).length === 0, 'Poki: no ad in Battle 1');
 const later = names.slice(afterBattle1).filter((n) => n === 'commercialBreak').length;
-// Battle 2 and 3: two breaks each with Next wave, and their victory cards' Continue.
-check(later >= 4, `Poki: interstitials asked for from Battle 2, at Next wave and Continue (${later})`);
+// 1.1.0: one interstitial every 4 battles finished, on leaving the card (after Battles 4, 8, 12, 16, 20 and retries).
+check(later >= 4 && later <= 8, `Poki: interstitials asked for once every 4 battles, on Continue (${later})`);
+const misses = await page.evaluate(() => window.__flagMisses ?? 0);
+check(misses === 0, `every break's next wave was started at the flag (${misses} fell back to Enter)`);
 check(!names.includes('rewardedBreak'), 'Poki: no rewarded ad unless the player chooses one');
 
 // 3. A deliberate defeat: replay Battle 2, stand still, without allies.

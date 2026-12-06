@@ -112,5 +112,35 @@ still open is the owner's: their checks on a real phone, the store title, and Po
 - [x] Playtest started 23 Nov: 10 recordings asked for (all devices, both orientations).
 - [x] Player Fit Test started 23 Nov on 1.0.0: 500 gameplays, any device, both orientations; results within about 3
       hours. To pass: an average of 3+ minutes and at least 25% of players playing 3+ minutes.
-- [ ] Watch the playtest recordings and the Player Fit Test's result, fix the worst moment, then the Web Fit test
-      (Level 4).
+- [x] Player Fit Test passed (23 Nov): average 4m 17s over 500 gameplays. The recordings and the funnel were read on
+      25 Nov: `docs/poki-results.md` (half the players leave inside two minutes; 12 proposals).
+- [x] 1.1.0 uploaded 25 Nov 2026 on the owner's request (version `8b6efb1d-194c-4de5-a898-b2cd0dbe32b9`, Ready;
+      Inspector `https://inspector.poki.dev/?game=poki-8b6efb1d-194c-4de5-a898-b2cd0dbe32b9`). All 25 Inspector rows
+      ticked, each against a check (below); a playtest (10 recordings, all devices, both orientations) and a Player Fit
+      Test (500 gameplays, any device, both orientations) started; results pending.
+- [ ] Fix the worst moments from `docs/poki-results.md` (the owner picks), upload, a new Player Fit Test, then the Web
+      Fit test (Level 4: Poki's "Go To The Next Level" on the Overview, not pressed yet).
+
+### The Inspector's 25 rows on 1.1.0, and what backs each
+
+- **SDK Basics (6):** SDK init and `gameLoadingFinished` in the Inspector's Event Log; W gave `gameplayStart`, Escape
+  `gameplayStop` (pause), Escape again `gameplayStart`, nothing doubled; `qa:poki` and `qa:build` check the order and
+  no duplicates, `qa:battles` that starts and stops alternate over the whole campaign.
+- **Technical Stability (4):** `qa:battles` played Battles 1–20 with no console errors; the Inspector's Warnings were
+  empty; the save survives a reload (`qa:battles`) and Reset works (`qa-output/m12/reset.mjs`); `qa:build` loads and
+  plays with storage blocked (incognito).
+- **Mobile Optimization (3):** `qa` plays Battle 1 on a portrait phone by real touch; `qa:hud` on 19 screens (phones in
+  both orientations) clean; `qa:build`: a phone gets the touch controls and draws in portrait. (The Inspector's own
+  Mobile view clears its storage and restarts the session, so it wasn't used.)
+- **Privacy & Security (4):** `qa:build`: no requests outside the game's folder but Poki's SDK; no cookies, the save is
+  two clearly named storage keys (`thunder-knight.save`, `thunder-knight.settings`); no usernames, no chat (not
+  applicable).
+- **Playground Integration (3):** `qa:edges`: resized mid-wave and a phone turned mid-shop; `qa:build` and `qa:poki`:
+  with an ad blocker the game plays and says nothing about it; `qa:build`: arrows, space, page keys and the wheel don't
+  scroll the page.
+- **Ad Implementation (5):** `qa:poki`: none at the flag, one on the 4th battle's card, none in Battle 1, rewarded only
+  on success with Poki's button rules; `qa:battles`: 5 interstitials in the campaign;
+  `qa-output/m12/ads-during.mjs`: during an interstitial and a rewarded ad the sound is silenced, the mouse is free,
+  input is off and Space, Enter, W, G and Escape change nothing.
+- Noted for the next version: a player whose very first key is Escape gets `gameplayStart` and `gameplayStop` at once
+  (the key counts as the first input, then pauses). Harmless, but Escape shouldn't count as the first input.

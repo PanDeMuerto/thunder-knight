@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { DEG } from '@/core/math';
+import type { FieldLook } from '@/content/fields';
 import { CAMERA } from '@/content/tuning';
 
 /**
@@ -130,6 +131,22 @@ export class Stage {
     this.sun.target.position.copy(p);
     this.sun.position.copy(p).addScaledVector(this.sunDir, 120);
     this.sun.target.updateMatrixWorld();
+  }
+
+  /** A battle's light and air (1.1.0, `content/fields.ts` `FieldLook`): sky, fog, sun and the soft fill light. */
+  setLook(look: FieldLook): void {
+    const u = (this.sky.material as THREE.ShaderMaterial).uniforms;
+    (u.uTop!.value as THREE.Color).setHex(look.skyTop);
+    (u.uHorizon!.value as THREE.Color).setHex(look.skyHorizon);
+    (u.uFog!.value as THREE.Color).setHex(look.fog);
+    (u.uSun!.value as THREE.Color).setHex(look.sun);
+    (this.scene.fog as THREE.Fog).color.setHex(look.fog);
+    this.renderer.setClearColor(look.fog);
+    this.sun.color.setHex(look.sun);
+    this.sun.intensity = look.sunPower;
+    this.hemisphere.color.setHex(look.fillSky);
+    this.hemisphere.groundColor.setHex(look.fillGround);
+    this.hemisphere.intensity = look.fillPower;
   }
 
   setFrameShift(x: number, y: number): void {

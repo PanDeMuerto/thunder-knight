@@ -268,3 +268,10 @@ army.banner|Sancak
 army.banner.note|Sancak canı +%20
 error.start|Oyun bu cihazda başlatılamadı. Başka bir tarayıcı deneyin ya da bunu güncelleyin.
 error.noSave|Bu tarayıcı penceresinde ilerleme kaydedilemiyor.
+# 1.1.0: walk to the flag, reset progress
+goFlag|Bayrağa git
+settings.reset|İlerlemeyi sıfırla
+reset.title|Baştan başlansın mı?
+reset.text|Tüm altın, silahlar ve kazanılan savaşlar silinir. Ayarlar kalır.
+reset.yes|Baştan başla
+reset.no|İlerlememi koru
