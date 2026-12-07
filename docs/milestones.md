@@ -22,7 +22,7 @@ Each milestone ends with something testable. The **Exit** list is the definition
 | M10 | Ending and Last Stand | Final boss, ending, Last Stand mode | 1 | ✅ Done (0.22.0) |
 | M11 | Polish and performance | Tiers, phone perf, loading, size, 11 languages, accessibility, credits | 2 | ✅ Done (0.25.0) |
 | M12 | Poki release | Thumbnails, store texts, screenshots, checklist, zip; the owner uploads | 1 | ✅ 1.0.0 on Poki; Player Fit Test passed (4m 17s) |
-| M13+ | Live operations | Updates every 1–2 weeks per GDD §20 | ongoing | 🟨 1.3.0 built 7 Dec (the look pass); 1.2.0's fit test 3m 11s, untargeted (see below) |
+| M13+ | Live operations | Updates every 1–2 weeks per GDD §20 | ongoing | 🟨 1.3.0 on Poki 7 Dec (the look pass; version `4160479c`, Inspector 25/25); 1.2.0's fit test 3m 11s, untargeted (see below) |
 
 ## Status on 7 Dec 2026 (version 1.3.0: skies, seasons and a livelier army)
 
@@ -74,7 +74,10 @@ kiddolink's pixel effects) or PS1-style (Wildenza, postdev, imaginais), which do
   `qa:build` on both zips, also with Poki's real SDK. Zips `release/thunder-knight-1.3.0-poki.zip` and `-itch.zip`.
   Review pictures: `qa-output/m13/look-v8-*.png`, `flash.png`, `weapons.png`.
 
-**Next:** the owner looks at 1.3.0; on their go, upload it and run a Player Fit Test with the categories.
+**Uploaded 7 Dec** through the CLI on the owner's word: version `4160479c-a597-4b98-bebf-55343dda3068`; the Inspector's 25
+rows ticked (`qa-output/m12/inspector-4160479c.png`, read back from a fresh browser).
+
+**Next:** on the owner's go, a Player Fit Test on 1.3.0 with the categories (`--category 77 --category 3 --category 66`).
 
 ## Status on 6 Dec 2026 (version 1.2.0: back to 1.0.0, with the run fix, the flag and fewer ads)
 

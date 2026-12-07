@@ -121,6 +121,8 @@ still open is the owner's: their checks on a real phone, the store title, and Po
       hours. To pass: an average of 3+ minutes and at least 25% of players playing 3+ minutes.
 - [ ] Watch the playtest recordings and the Player Fit Test's result, fix the worst moment, then the Web Fit test
       (Level 4).
+- [x] 1.3.0 (7 Dec 2026, through the CLI): version `4160479c-a597-4b98-bebf-55343dda3068`. Inspector 25 of 25, the
+      same checks as 1.2.0 on 1.3.0's QA (`docs/milestones.md`). No fit test yet.
 - [x] 1.2.0 (6 Dec 2026, through the CLI): version `150c40a2-aa58-403b-958b-f35a76283072`. Inspector 25 of 25
       (`qa-output/m12/log120-inspector.txt`): SDK Basics from its Event Log (SDK initialized, Game loading finished,
       Gameplay start on W, stop on Escape, start on Escape again, no duplicates, no warnings); Technical Stability from
