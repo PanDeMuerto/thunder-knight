@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { DEG } from '@/core/math';
+import { type BattleLook, lookFor } from '@/content/looks';
 import { CAMERA } from '@/content/tuning';
+import { cloudNoise } from '@/render/cloudNoise';
 
 /**
  * Quality tiers (tech design §6). Each caps the canvas's short edge in drawn pixels (the browser stretches it
@@ -73,6 +75,8 @@ export class Stage {
   /** Called after every resize, with the new orientation. */
   onResize: ((portrait: boolean) => void) | null = null;
   private readonly sunDir = new THREE.Vector3(0.5, 0.82, 0.28).normalize();
+  /** Seconds the clouds have drifted (game time, so stepped QA pictures are repeatable). */
+  private skyTime = 0;
   private shadowSize = 0;
   /** A shift of the picture's centre in CSS pixels, so a docked panel (the shop) can sit beside what it shows. */
   private frameShift = { x: 0, y: 0 };
@@ -100,6 +104,7 @@ export class Stage {
     this.scene.add(this.hemisphere, this.sun, this.sun.target, this.sky);
     this.scene.fog = new THREE.Fog(FOG, CAMERA.fog.near, CAMERA.fog.far);
     this.renderer.setClearColor(FOG);
+    this.setLook(lookFor(1));
     this.setShadowFocus(0, 0, 0, 70);
     this.resize();
     window.addEventListener('resize', () => this.resize());
@@ -130,6 +135,47 @@ export class Stage {
     this.sun.target.position.copy(p);
     this.sun.position.copy(p).addScaledVector(this.sunDir, 120);
     this.sun.target.updateMatrixWorld();
+  }
+
+  /**
+   * A battle's sky and light (1.3.0, `content/looks.ts`): the sky's colours and clouds, the sun's colour, strength and
+   * direction, the soft fill from sky and ground, the fog and the exposure.
+   */
+  setLook(look: BattleLook): void {
+    const { sky, light } = look;
+    const u = (this.sky.material as THREE.ShaderMaterial).uniforms;
+    u.uTop!.value.setHex(sky.top);
+    u.uHorizon!.value.setHex(sky.horizon);
+    u.uBand!.value = sky.band;
+    u.uFog!.value.setHex(sky.fog);
+    u.uCloud!.value.setHex(sky.clouds);
+    u.uCover!.value = sky.cover;
+    u.uSize!.value = sky.size;
+    u.uSun!.value.setHex(sky.disc);
+    const up = light.height * DEG;
+    const turn = light.turn * DEG;
+    this.sunDir.set(Math.cos(up) * Math.sin(turn), Math.sin(up), Math.cos(up) * Math.cos(turn)).normalize();
+    u.uSunDir!.value.copy(this.sunDir);
+    this.sun.color.setHex(light.sun);
+    this.sun.intensity = light.strength;
+    this.hemisphere.color.setHex(light.sky);
+    this.hemisphere.groundColor.setHex(light.ground);
+    this.hemisphere.intensity = light.fill;
+    this.renderer.toneMappingExposure = light.exposure;
+    const fog = this.scene.fog as THREE.Fog;
+    fog.color.setHex(sky.fog);
+    fog.near = sky.fogNear;
+    fog.far = sky.fogFar;
+    this.renderer.setClearColor(fog.color);
+    // The shadow box turns with the sun.
+    const t = this.sun.target.position;
+    this.setShadowFocus(t.x, t.y, t.z, this.shadowSize || 70);
+  }
+
+  /** Moves the clouds on (game time). */
+  advance(dt: number): void {
+    this.skyTime += dt;
+    (this.sky.material as THREE.ShaderMaterial).uniforms.uTime!.value = this.skyTime;
   }
 
   setFrameShift(x: number, y: number): void {
@@ -286,9 +332,15 @@ function startsLowEnd(): boolean {
   return touchFirst || cores <= 4 || memory <= 3;
 }
 
-/** A soft gradient dome with a gentle sun. Its foot fades into the fog colour, so the horizon has no seam. */
+/**
+ * The sky dome (1.3.0): Binbun's stylized sky shader (CC0, "Godot Skies" on itch.io) ported to three.js. A gradient
+ * from the horizon to the top; two layers of tiling cloud noise projected on a plane overhead, cut off at a coverage
+ * and given a soft cartoon edge, so clouds are flat-shaded puffs that shrink toward the horizon; the sun's disc and
+ * glow behind them. The clouds drift very slowly (calm visuals). Its foot fades into the fog, so the horizon has no
+ * seam.
+ */
 function createSky(sunDir: THREE.Vector3): THREE.Mesh {
-  const geometry = new THREE.SphereGeometry(1, 24, 12);
+  const geometry = new THREE.SphereGeometry(1, 32, 16);
   const material = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
@@ -296,9 +348,16 @@ function createSky(sunDir: THREE.Vector3): THREE.Mesh {
     uniforms: {
       uTop: { value: SKY_TOP.clone() },
       uHorizon: { value: SKY_HORIZON.clone() },
+      uBand: { value: 5 },
       uFog: { value: FOG.clone() },
       uSunDir: { value: sunDir.clone() },
       uSun: { value: SUN.clone() },
+      uCloud: { value: new THREE.Color(1, 1, 1) },
+      uCover: { value: 0.45 },
+      uSize: { value: 0.12 },
+      uTime: { value: 0 },
+      uNoiseA: { value: cloudNoise(256, 5, 6, 4) },
+      uNoiseB: { value: cloudNoise(256, 4, 5, 9) },
     },
     vertexShader: /* glsl */ `
       varying vec3 vDir;
@@ -309,16 +368,44 @@ function createSky(sunDir: THREE.Vector3): THREE.Mesh {
     fragmentShader: /* glsl */ `
       uniform vec3 uTop;
       uniform vec3 uHorizon;
+      uniform float uBand;
       uniform vec3 uFog;
       uniform vec3 uSunDir;
       uniform vec3 uSun;
+      uniform vec3 uCloud;
+      uniform float uCover;
+      uniform float uSize;
+      uniform float uTime;
+      uniform sampler2D uNoiseA;
+      uniform sampler2D uNoiseB;
       varying vec3 vDir;
+      // Binbun's cloud height: the noise above (1 - cover), stretched to 0-1, with a soft cartoon edge.
+      float cloudHeight(sampler2D tex, vec2 uv) {
+        float h = texture2D(tex, uv).r;
+        h = clamp((h - (1.0 - uCover)) / uCover, 0.0, 1.0);
+        return pow(h, 0.3);
+      }
       void main() {
-        float h = vDir.y;
-        vec3 sky = mix(uHorizon, uTop, smoothstep(0.02, 0.55, h));
-        float toward = max(0.0, dot(normalize(vDir), uSunDir));
-        sky += uSun * (pow(toward, 900.0) * 2.5 + pow(toward, 12.0) * 0.15);
-        sky = mix(uFog, sky, smoothstep(-0.05, 0.12, h));
+        vec3 dir = normalize(vDir);
+        float h = dir.y;
+        vec3 sky = mix(uTop, uHorizon, pow(1.0 - max(h, 0.0), uBand));
+        float cloud = 0.0;
+        float puff = 0.0;
+        if (h > 0.0) {
+          // The cloud layer overhead, seen along the view ray. Curved down like a dome rather than flat, so clouds
+          // near the horizon stay round puffs instead of thin streaks.
+          vec2 p = dir.xz / (h * 0.75 + 0.25) * uSize * 1.6;
+          vec2 wind = vec2(1.0, 0.55) * uTime * 0.0035;
+          float a = cloudHeight(uNoiseA, p + wind);
+          puff = cloudHeight(uNoiseB, p * 1.6 + wind * 0.5);
+          cloud = min(a, a * puff) * smoothstep(0.0, 0.1, h);
+        }
+        // Puffs a touch lighter on top: a hint of volume, no detail.
+        vec3 cloudColor = uCloud * (0.9 + 0.1 * puff);
+        sky = mix(sky, cloudColor, pow(cloud, 0.8));
+        float toward = max(0.0, dot(dir, uSunDir));
+        sky += uSun * (pow(toward, 900.0) * 2.5 * (1.0 - cloud) + pow(toward, 12.0) * 0.15);
+        sky = mix(uFog, sky, smoothstep(-0.05, 0.1, h));
         gl_FragColor = vec4(sky, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

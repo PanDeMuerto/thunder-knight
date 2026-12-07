@@ -22,7 +22,59 @@ Each milestone ends with something testable. The **Exit** list is the definition
 | M10 | Ending and Last Stand | Final boss, ending, Last Stand mode | 1 | ✅ Done (0.22.0) |
 | M11 | Polish and performance | Tiers, phone perf, loading, size, 11 languages, accessibility, credits | 2 | ✅ Done (0.25.0) |
 | M12 | Poki release | Thumbnails, store texts, screenshots, checklist, zip; the owner uploads | 1 | ✅ 1.0.0 on Poki; Player Fit Test passed (4m 17s) |
-| M13+ | Live operations | Updates every 1–2 weeks per GDD §20 | ongoing | 🟨 1.2.0 on Poki 6 Dec, built on 1.0.0; Player Fit Test running (1.1.0 set aside: 3m 52s) |
+| M13+ | Live operations | Updates every 1–2 weeks per GDD §20 | ongoing | 🟨 1.3.0 built 7 Dec (the look pass); 1.2.0's fit test 3m 11s, untargeted (see below) |
+
+## Status on 7 Dec 2026 (version 1.3.0: skies, seasons and a livelier army)
+
+**1.2.0's Player Fit Test** finished at 191 s (3m 11s; median 90 s; 27% past 3 minutes, so it passes Poki's 25%),
+against 1.0.0's 4m 17s and 1.1.0's 3m 52s. It isn't comparable: it was started through the CLI without the game's
+categories, so Poki showed it to its general audience, where the first two went to Shooting, Action and Strategy
+players (categories 77, 3, 66). The owner chose not to re-run 1.2.0; the next test is on 1.3.0, with
+`--category 77 --category 3 --category 66` (`docs/release-checklist.md`).
+
+**The owner's request:** update the visuals, polish, add variability, using the local packs and the itch library.
+From the itch library (the owner's purchases, all CC0, downloaded with their yes): Binbun's Godot Skies, Muzzle Flash
+VFX, Impact VFX, Hit FX, Smoke VFX, Explosion FX and RPG Weapons (`C:\PROJECTS\ASSETS\3D\binbun`; Hit FX, Smoke and
+Explosion are mostly Godot shaders, kept for later, nothing of theirs ships yet); from the local library, KayKit
+Forest Nature (The Complete KayKit). The rest of the library is 2D (Minifantasy, unTied Games,
+kiddolink's pixel effects) or PS1-style (Wildenza, postdev, imaginais), which doesn't suit the look.
+
+**Built:**
+- **A look per battle** (`content/looks.ts`): ten skies (spring, summer, cumulus, golden, overcast, misty, alpine,
+  dusk, storm, sunset), each with its light (sun colour, strength, height and direction, sky and ground fill,
+  exposure, fog); five ground palettes; nine kinds of woods. Regions keep their identity; battles inside a region
+  differ in time of day, weather and season.
+- **The sky** (`render/stage.ts`, `render/cloudNoise.ts`): Binbun's stylized sky shader ported to three.js, with the
+  cloud layer curved like a dome so clouds near the horizon stay puffs, two tiling noise textures made at load, slow
+  drift on game time (stepped pictures repeat).
+- **The woods** (`world/woods.ts`, tested): KayKit Forest Nature in eight colourways from one copy of each piece (the
+  pack's colourways are its palette's u shifted by an eighth; `fieldKit.ts` adds it per tree, so one draw mixes
+  colours). Clumps and clearings beyond the hedge (the reserves' road in the north stays clear, and the Iron Keep's
+  view), bushes grown into the hedge, boulders, clumps of grass and flowers on the meadow (kept off the flag ring,
+  the shop, the track, water and landmarks), thinned on the Low and Lowest tiers. The ground now reaches the far hills
+  (`farHills`, from 125 m out, past the reserves) and is painted per battle. The Riverlands' round trees and Region 1's
+  tree line are gone (`treesBLarge`, `treesBMedium`, `treesSmall`, `treeRound` left the kit).
+- **The crowd:** every soldier's cloth a little lighter or darker, warmer or cooler (`SHADES` in `crowdRender.ts`);
+  weapons per soldier from a type's list (`weapons` in `content/soldiers.ts`): peasants' pitchfork, shovel, pickaxe,
+  club, hoe or knife; footmen's sword, mace or short sword; militia's axe, hammer or club; allied knights' sword or
+  mace. Binbun's weapons are simplified to 300 triangles or fewer, recoloured to each character's own palette and
+  hung where KayKit's weapon hangs (`npm run assets:soldiers`).
+- **Effects** (`npm run assets:fx`, `render/fxAtlas.ts`): the muzzle flash is Binbun's soft masks (a star from
+  behind, a cone of flame from the side, two of each, a white-hot core); a star where bullets glance off armour; a
+  ring spreading on the ground under a blast.
+- Sizes: `kit.glb` 847 KB (was 802), `kit-later.glb` 556 KB (527), soldiers +50 KB, `flashes.png` 28 KB.
+- **QA on 1.3.0** (headless, no tabs): `npm test` (167, with `tests/woods.test.ts`; `kitSplit` counts the woods),
+  lint, typecheck; `qa`, `qa:poki`, `qa:edges`, `qa:hud` (19 screens), `qa:soak` (heap 36.8 → 38.2 MB, 81 draw calls);
+  `perf` within the noise of 1.2.0 measured the same hour (High 528–576 fps against 308, Low 4× CPU 34–81 against
+  52, Lowest phone 36–43 against 37; draw calls +2 to +6, triangles about +20%); the siege waves' draw calls at most
+  128 of 150; `noise.py` over 14 battles mid-wave: grain 20.9 against 20.7, busy 45.7 against 46.8 (Battles 2–3 about
+  15% busier, the later regions calmer). `qa:battles` won Battles 1–19 and lost Battle 20 twice at the Iron Ox (1.2.0's
+  run lost its first try too and won the retry with 46% of the banner; replayed alone twice with the bot it won with
+  160%: the known borderline, the owner's open call). Build: 2,039 KB first download, 5,024 KB in all;
+  `qa:build` on both zips, also with Poki's real SDK. Zips `release/thunder-knight-1.3.0-poki.zip` and `-itch.zip`.
+  Review pictures: `qa-output/m13/look-v8-*.png`, `flash.png`, `weapons.png`.
+
+**Next:** the owner looks at 1.3.0; on their go, upload it and run a Player Fit Test with the categories.
 
 ## Status on 6 Dec 2026 (version 1.2.0: back to 1.0.0, with the run fix, the flag and fewer ads)
 

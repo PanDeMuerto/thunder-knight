@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.3.0 (2026-12-07): skies, seasons and a livelier army
+
+- **A real sky:** soft cartoon clouds drift slowly over every battle, and each battle has its own time of day and
+  weather: a spring morning at the Mill, high summer on the Turnip Field, a golden afternoon at Hollow Farm, a grey
+  day on Grudge's Hill, mist on the river, storm clouds over the Gatehouse, a red sunset for the last battle.
+- **Woods round every field**, different in every battle: round oaks, firs and blossoming trees in Larkmoor, tall
+  pines by the rivers, red, orange and gold autumn trees in the Highland Pass, bare trees round the Iron Keep. The
+  hedge grows bushes, clumps of grass and flowers dot the meadow, and gentle hills rise on the horizon.
+- **The armies look like crowds, not copies:** every soldier's colours are a little different, and they carry
+  different weapons. Peasants come with pitchforks, shovels, pickaxes, hoes and clubs; the Baron's footmen with
+  swords, maces and short swords; your militia with axes, hammers and clubs.
+- **Sharper shots:** a brighter muzzle flash with a white-hot core, a quick star where bullets glance off armour,
+  and a ring of dust across the ground when a grenade or rocket goes off.
+
 ## 1.2.0 (2026-12-06): back to 1.0.0, with a smoother run, the flag and fewer ads
 
 Built on 1.0.0, which kept players longer than 1.1.0 on Poki (4m 17s against 3m 52s).

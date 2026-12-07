@@ -105,6 +105,8 @@ held either way. They have 3 minutes or 30, never read a tutorial, and leave if 
 | Next wave (2026-11-25, again 2026-12-06) | **Walk to the flag to start the next wave**, the way shown each time (no Next wave button) | The owner's call |
 | Interstitials (2026-11-25, again 2026-12-06) | **One every 4 battles**, on leaving a result card; none when a wave starts | The owner's call: fewer ads |
 | Repository (2026-11-25) | **Public on GitHub**: PanDeMuerto/thunder-knight, licensed audio included | The owner's call |
+| Look (2026-12-07) | **More variety and polish from the local packs and the owner's itch library**: a sky, light, season and woods per battle; varied soldiers and weapons; new flashes. Binbun's seven CC0 packs downloaded with the owner's yes | The owner's call ("update the visuals, polish it, add more variability") |
+| Fit tests (2026-12-07) | **1.2.0's untargeted test not re-run**; the next one is on 1.3.0, with the game's categories | The owner's call |
 
 Don't change these without asking the owner.
 

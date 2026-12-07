@@ -6,7 +6,13 @@
  * where enemies never go (the south and the far edges).
  */
 
+import { FOREST_SCALE, type ForestPiece } from '@/content/looks';
+
+/** A KayKit Forest Nature piece (1.3.0's woods, `content/looks.ts`). */
+export type ForestPieceId = `f_${ForestPiece}`;
+
 export type PieceId =
+  | ForestPieceId
   | 'windmill'
   | 'watermill'
   | 'homeA'
@@ -22,9 +28,6 @@ export type PieceId =
   | 'treeB'
   | 'treesLarge'
   | 'treesMedium'
-  | 'treesSmall'
-  | 'treesBLarge'
-  | 'treesBMedium'
   | 'rockA'
   | 'rockB'
   | 'rockC'
@@ -34,7 +37,6 @@ export type PieceId =
   | 'lilyA'
   | 'lilyB'
   | 'stump'
-  | 'treeRound'
   | 'mountainA'
   | 'mountainB'
   | 'mountainC'
@@ -61,6 +63,7 @@ export type PieceId =
  * about 6 m tall, the windmill 10 m, trees 7 m, a fence at hip height.
  */
 export const PIECE_SCALE: Record<PieceId, number> = {
+  ...(Object.fromEntries(Object.entries(FOREST_SCALE).map(([k, v]) => [`f_${k}`, v])) as Record<ForestPieceId, number>),
   windmill: 7,
   watermill: 7,
   homeA: 7,
@@ -76,9 +79,6 @@ export const PIECE_SCALE: Record<PieceId, number> = {
   treeB: 6,
   treesLarge: 7,
   treesMedium: 7,
-  treesSmall: 7,
-  treesBLarge: 7,
-  treesBMedium: 7,
   rockA: 8,
   rockB: 8,
   rockC: 8,
@@ -89,8 +89,6 @@ export const PIECE_SCALE: Record<PieceId, number> = {
   lilyA: 5,
   lilyB: 5,
   stump: 4,
-  // Quaternius' round tree is at real scale (5.9 m): a little taller in the Riverlands.
-  treeRound: 1.35,
   mountainA: 18,
   mountainB: 18,
   mountainC: 18,
@@ -127,6 +125,8 @@ export interface Placement {
   solid?: boolean;
   /** Metres sunk into the ground: the pack's tile pieces (crop fields) are thick blocks, and only their top shows. */
   sink?: number;
+  /** A forest piece's colourway (1–8, `SWATCH`); 1 if not given. */
+  swatch?: number;
 }
 
 const P = (piece: PieceId, x: number, z: number, rot = 0, size = 1, solid = false): Placement => ({ piece, x, z, rot, size, solid });
@@ -144,10 +144,12 @@ function rows(piece: PieceId, cx: number, cz: number, width: number, depth: numb
   return out;
 }
 
-/** Trees round the outside of the edge wall, so the field is a clearing, and a far forest behind the Baron's reserves. */
-function treeLine(kinds: readonly PieceId[] = ['treesBLarge', 'treesBMedium', 'treesBLarge', 'treesSmall']): Placement[] {
+/**
+ * Trees round the outside of the edge wall, so the field is a clearing, and a far forest behind the Baron's reserves.
+ * Since 1.3.0 only the Iron Keep's burnt orchards use it: every other battle has its own woods (`world/woods.ts`).
+ */
+function treeLine(kinds: readonly PieceId[]): Placement[] {
   const out: Placement[] = [];
-  // Region 1: the rounded cone trees, smooth silhouettes, calmer than the tiered pines at a distance.
   let k = 0;
   for (let t = -60; t <= 60; t += 18) {
     // West and east sides, then the south; the north stays open for the backdrop army on the far hills.
@@ -162,25 +164,15 @@ function treeLine(kinds: readonly PieceId[] = ['treesBLarge', 'treesBMedium', 't
 }
 
 /**
- * Each region's tree line beyond the hedge (M9): Region 1's cone pines; the Riverlands' round leafy trees in clumps.
+ * Each region's fixed skyline beyond the hedge (M9), under the battle's own woods (1.3.0, `world/woods.ts`): nothing
+ * in Larkmoor and the Riverlands; the Highland Pass's mountains; the Iron Keep's burnt orchards and the Keep itself.
  * Not solid (outside the field), so it can change between battles without touching the crowd's paths.
  */
 export const TREE_LINES: Record<number, Placement[]> = {
-  1: treeLine(),
-  2: [
-    ...treeLine(['treeRound', 'treeRound', 'treesBMedium', 'treeRound']),
-    // Clumps: a second round tree beside each, so the line reads as woodland, not a row.
-    ...treeLine(['treeRound', 'treeRound', 'treeRound', 'treeRound']).map((p) => ({ ...p, x: p.x + 5, z: p.z + 4, size: (p.size ?? 1) * 0.85 })),
-    // A third, staggered half a step along, so the woods have no gaps.
-    ...treeLine(['treeRound', 'treesBMedium', 'treeRound', 'treeRound']).map((p) => ({ ...p, x: p.x + (Math.abs(p.x) > 60 ? 0 : 9), z: p.z + (Math.abs(p.x) > 60 ? 9 : 0), size: (p.size ?? 1) * 1.1 })),
-  ],
-  // The Highland Pass: the tiered pines, two deep, and grassy mountains rising behind them in the fog (few and big,
-  // so the skyline stays calm).
-  3: [
-    ...treeLine(['treesLarge', 'treesMedium', 'treesLarge', 'treesBLarge']),
-    ...treeLine(['treesMedium', 'treesLarge', 'treesMedium', 'treesLarge']).map((p) => ({ ...p, x: p.x + (Math.abs(p.x) > 60 ? Math.sign(p.x) * 7 : 9), z: p.z + (Math.abs(p.x) > 60 ? 9 : 7), size: (p.size ?? 1) * 1.1 })),
-    ...mountains(),
-  ],
+  1: [],
+  2: [],
+  // The Highland Pass: grassy mountains rising behind the woods in the fog (few and big, so the skyline stays calm).
+  3: mountains(),
   // The Iron Keep: the Baron's burnt orchards, charcoal trees with stumps between them, thinner than the woods
   // before (cleared land round a castle); and the Keep itself far north in the mist, walls and towers either side.
   4: [

@@ -1,5 +1,23 @@
 # Poki results and playtime proposals
 
+## 1.2.0's Player Fit Test (read 7 Dec 2026, through the CLI)
+
+`npx poki player-fit-tests get f4d813e8-1c4b-4944-87eb-0230569c3ccb`: 191 s average (3m 11s), median 90 s, fps 57
+average. Shares of the 500 gameplays, against the two earlier tests:
+
+| Played | 1.0.0 | 1.1.0 | 1.2.0 |
+|---|---|---|---|
+| under 30 s | 9% | 12% | 11% |
+| under 1 min | 27% | 29% | 30% |
+| under 2 min | 53% | 57% | 61% |
+| 3 min or more | 36% | 31% | 27% |
+| 5 min or more | 24% | 22% | 16% |
+| 10 min or more | 11% | 9% | 6% |
+
+Not a fair comparison: 1.2.0's test was started through the CLI without categories, so it went to Poki's general
+audience, while 1.0.0's and 1.1.0's went to players of the game's categories (77, 3, 66: Shooting, Action,
+Strategy). The owner chose not to re-run it; the next test (1.3.0) passes the categories.
+
 ## 1.0.0 against 1.1.0, and hypotheses (read 6 Dec 2026)
 
 Read from Poki for Developers through the owner's Chrome: both Player Fit Tests, the Game Events funnel filtered by

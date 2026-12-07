@@ -190,6 +190,11 @@ export interface SoldierDef {
   model: ArchetypeId;
   /** Rigid parts shown (from the model's kept accessories, plus `banner` for captains). */
   parts: readonly string[];
+  /**
+   * One of these carried per soldier (1.3.0): KayKit's own weapon or one of the RPG Weapons pack's (`w_*`, added by
+   * `npm run assets:soldiers`), picked by the soldier's slot, so a squad carries a mix.
+   */
+  weapons?: readonly string[];
   /** Cloth colour (enemies the Baron's red, allies Larkmoor blue, peasants brown). */
   cloth: number;
   /** Multiplies the grey steel: the Baron's charcoal, Larkmoor's bright steel (GDD §18.1), so armies read apart. */
@@ -294,11 +299,12 @@ export const HORSE = {
 export const FIRE_POT = { above: 0.08, pot: 0.3, flame: 0.46, flicker: 0.12 } as const;
 
 export const SOLDIERS: Record<SoldierType, SoldierDef> = {
-  peasant: { team: 'enemy', model: 'rogue', parts: ['Knife'], cloth: 0x8a6440, steel: 0xffffff, hp: 30, speed: 2.2, hit: 4, role: 'normal', armoured: false, gold: 3 },
+  peasant: { team: 'enemy', model: 'rogue', parts: [], weapons: ['w_pitchfork', 'w_shovel', 'w_pickaxe', 'w_club', 'w_hoe', 'Knife'], cloth: 0x8a6440, steel: 0xffffff, hp: 30, speed: 2.2, hit: 4, role: 'normal', armoured: false, gold: 3 },
   footman: {
     team: 'enemy',
     model: 'knight',
-    parts: ['Knight_Helmet', 'Round_Shield', '1H_Sword'],
+    parts: ['Knight_Helmet', 'Round_Shield'],
+    weapons: ['1H_Sword', 'w_mace', 'w_shortSword'],
     cloth: 0xc4302b,
     steel: 0x9a8c8a,
     hp: 60,
@@ -356,7 +362,8 @@ export const SOLDIERS: Record<SoldierType, SoldierDef> = {
   militia: {
     team: 'ally',
     model: 'barbarian',
-    parts: ['Barbarian_Round_Shield', '1H_Axe'],
+    parts: ['Barbarian_Round_Shield'],
+    weapons: ['1H_Axe', 'w_hammer', 'w_club'],
     cloth: 0x2f6fd0,
     steel: 0xe8f0ff,
     hp: 70,
@@ -643,7 +650,8 @@ export const SOLDIERS: Record<SoldierType, SoldierDef> = {
   allyKnight: {
     team: 'ally',
     model: 'knight',
-    parts: ['Knight_Helmet', 'Round_Shield', '1H_Sword'],
+    parts: ['Knight_Helmet', 'Round_Shield'],
+    weapons: ['1H_Sword', 'w_mace'],
     cloth: 0x2f6fd0,
     steel: 0xdde8ff,
     hp: 220,

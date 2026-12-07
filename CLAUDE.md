@@ -88,13 +88,23 @@ Commands marked with a milestone in brackets aren't in `package.json` yet; that 
   to the flag starts the next wave (computer and phone, with pictures); `node qa-output/m12/hero-run.mjs side|game`
   films the hero's run cycles; `node qa-output/m12/ads-during.mjs` checks sound, mouse and keys during ads. Poki's
   numbers and the hypotheses are in `docs/poki-results.md`
+- **Each battle's look (1.3.0):** `src/content/looks.ts` (sky, light, ground, woods per battle), `world/woods.ts` (the
+  woods, hedge bushes, meadow tufts and far hills, seeded per battle), `render/stage.ts` (Binbun's sky shader, ported).
+  KayKit Forest Nature pieces are `f_*` in the field kit, shipped once; a placement's `swatch` (1–8) picks the
+  colourway. `npm run assets:fx` builds `public/assets/fx/flashes.png` (muzzle flash, hit star, blast ring) and
+  `assets:soldiers` adds Binbun's weapons (`w_*`, a type's `weapons` list). Review scripts (dev server, headless):
+  `node qa-output/m13/look.mjs [tag] [battles]` (mid-wave and empty-field sheets per battle; compare looks with
+  `python tools/qa/noise.py qa-output/m13/look-<a>/wave qa-output/m13/look-<b>/wave`), `flash.mjs` (flashes, star,
+  ring), `weapons.mjs` (the crowd's weapons up close). The 1.2.0 ones: `node qa-output/m12/flag.mjs`, `hero-run.mjs`,
+  `ads-during.mjs`
 - Poki for Developers through its CLI (`@poki/cli` 0.2.0, pinned; `poki.json`): `npx poki whoami`, `versions upload
   --label X --notes "…" --wait` (uploads `dist`, the Poki build `npm run package` leaves), `player-fit-tests
-  create|list`, `games readiness`. Only the owner signs it in (`npx.cmd poki auth login` in their own terminal; plain
+  create|list|get`, `games readiness`. A fit test needs the game's categories (`--category 77 --category 3 --category
+  66`), or Poki shows it to everyone and it can't be compared. Only the owner signs it in (`npx.cmd poki auth login` in their own terminal; plain
   `npx` is a script their PowerShell won't run); on "not authenticated", ask them. The CLI can't tick the Inspector:
   `node qa-output/m12/inspector-ticks.mjs <version id>` does it in a hidden browser after its Event Log checks pass
   (Poki keeps the ticks; a fresh browser reads them back)
-- Git: GitHub `PanDeMuerto/thunder-knight` (public), `main` = the current line (1.0.0 → 1.2.0); `release/1.1.0` keeps
+- Git: GitHub `PanDeMuerto/thunder-knight` (public), `main` = the current line (1.0.0 → 1.2.0 → 1.3.0); `release/1.1.0` keeps
   the version that was set aside. CI runs lint, test and build on every push
 - `python tools/strings/build_strings.py` writes the ten translations (`src/content/strings/<code>.ts`) from
   `tools/strings/<code>.txt` (`key|text` lines). A new English line in `en.ts` needs a line in each text file, then

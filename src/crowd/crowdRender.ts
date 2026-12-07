@@ -29,6 +29,26 @@ const UP = new THREE.Vector3(0, 1, 0);
 const FORWARD = new THREE.Vector3(0, 0, -1);
 
 /**
+ * Each soldier's own shade of his army's cloth (1.3.0): a little lighter or darker (±10%) and a touch warmer or cooler,
+ * fixed per soldier, so a squad reads as men, not copies. Red stays red and blue stays blue.
+ */
+const SHADES = (() => {
+  const out = new Float32Array(64 * 3);
+  const rnd = (n: number): number => {
+    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  for (let n = 0; n < 64; n++) {
+    const k = 0.9 + 0.2 * rnd(n);
+    const warm = (rnd(n + 97) - 0.5) * 0.09;
+    out[n * 3] = k * (1 + warm);
+    out[n * 3 + 1] = k;
+    out[n * 3 + 2] = k * (1 - warm);
+  }
+  return out;
+})();
+
+/**
  * Draws the crowd (tech design §5.6): one instanced mesh per model for every soldier of both armies, skinned on the
  * GPU. Each frame the living soldiers are written into their model's instances, between the last two simulation
  * ticks so motion is smooth at any frame rate. Also the bolts in flight, the red rings where enemy bolts will land
@@ -41,6 +61,8 @@ export class CrowdRender {
   private readonly looks: {
     archetype: ArchetypeId;
     mask: number;
+    /** The type's masks with each of its weapons (1.3.0, `weapons`); a soldier takes one by his slot. */
+    masks: number[];
     cloth: THREE.Color;
     steel: THREE.Color;
     size: number;
@@ -77,14 +99,18 @@ export class CrowdRender {
     this.looks = TYPES.map((type) => {
       const def = SOLDIERS[type];
       const archetype = kit.archetypes[def.model];
-      let mask = 0;
-      for (const part of def.parts) {
+      const bitOf = (part: string): number => {
         const bit = archetype.parts.indexOf(part);
-        if (bit > 0) mask += 2 ** bit;
-      }
+        return bit > 0 ? 2 ** bit : 0;
+      };
+      let mask = 0;
+      for (const part of def.parts) mask += bitOf(part);
+      const weapons = (def.weapons ?? []).filter((w) => bitOf(w) > 0);
+      const masks = weapons.length ? weapons.map((w) => mask + bitOf(w)) : [mask];
       return {
         archetype: def.model,
-        mask,
+        mask: masks[0]!,
+        masks,
         cloth: new THREE.Color(def.cloth),
         steel: new THREE.Color(def.steel),
         size: def.size ?? 1,
@@ -234,8 +260,11 @@ export class CrowdRender {
         this.flames.setMatrixAt(pots, tmpM);
         pots++;
       }
-      batch.attrs.iLook.setXYZW(slot, sim.blendStart[i]!, sim.flash[i]!, (sim.sinkAmount(i) * 0.7) / scale, look.mask);
-      batch.attrs.iCloth.setXYZ(slot, look.cloth.r, look.cloth.g, look.cloth.b);
+      // Each soldier's own weapon from his type's list (1.3.0): neighbours in a squad carry different ones.
+      const mask = look.masks[(i * 5 + (i >> 4)) % look.masks.length]!;
+      batch.attrs.iLook.setXYZW(slot, sim.blendStart[i]!, sim.flash[i]!, (sim.sinkAmount(i) * 0.7) / scale, mask);
+      const shade = (i % 64) * 3;
+      batch.attrs.iCloth.setXYZ(slot, look.cloth.r * SHADES[shade]!, look.cloth.g * SHADES[shade + 1]!, look.cloth.b * SHADES[shade + 2]!);
       batch.attrs.iSteel.setXYZ(slot, look.steel.r, look.steel.g, look.steel.b);
       if (this.blobShadows && sim.sinkAmount(i) === 0) {
         tmpP.y += 0.04;

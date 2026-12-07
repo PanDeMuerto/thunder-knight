@@ -17,7 +17,9 @@ still open is the owner's: their checks on a real phone, the store title, and Po
    owner signs the CLI in once in their own terminal (`npx.cmd poki auth login`; never the agent). Then
    `node qa-output/m12/inspector-ticks.mjs <version id>` ticks the Inspector's 25 rows in a hidden browser once the
    Event Log checks pass (the other rows rest on the QA above), and `npx poki player-fit-tests create --version <id>
-   --device-category any --orientation both` starts the Player Fit Test (the last section).
+   --device-category any --orientation both --category 77 --category 3 --category 66` starts the Player Fit Test
+   (the last section). The categories matter: without them Poki shows the test to its general audience, and the
+   result can't be compared with earlier tests (1.2.0's 3m 11s was such a test; 1.0.0's and 1.1.0's had them).
 
 ## SDK and events
 

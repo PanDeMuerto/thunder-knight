@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { ADS } from '@/content/ads';
 import { COIN_COMBO, DISTANCE, type MusicName } from '@/content/audio';
 import { battle, bossWave } from '@/content/battles';
+import { lookFor } from '@/content/looks';
 import { GUNS, type GunId } from '@/content/guns';
 import { SCENES, type SceneName } from '@/content/scenarios';
 import { currentLanguage, isStringKey, setLanguage, SUPPORTED_LANGUAGES, t } from '@/content/strings';
@@ -480,7 +481,11 @@ export class Game {
     this.crowd = await Crowd.load(this.field, (f) => progress(0.3 + f * 0.6));
     this.stage.scene.add(this.crowd.group);
     this.crowd.render.setTier(this.stage.tier);
-    this.stage.onTier = (tier) => this.crowd.render.setTier(tier);
+    this.field.setTier(this.stage.tier);
+    this.stage.onTier = (tier) => {
+      this.crowd.render.setTier(tier);
+      this.field.setTier(tier);
+    };
     const sim = this.crowd.sim;
     sim.onLand = (x, y, z) => {
       this.effects.puff(tmpA.set(x, y + 0.1, z), PUFFS.knock);
@@ -699,6 +704,8 @@ export class Game {
     this.sentries.clear();
     this.field.setRegion(battle(id).region);
     this.field.setLandmark(id, battle(id).region);
+    this.stage.setLook(lookFor(id));
+    this.field.setLook(id);
     this.field.tipBanner(0);
     this.defeatTip = 0;
     const { battleStart, bannerAt } = GREYBOX;
@@ -781,6 +788,8 @@ export class Game {
     this.screen = 'sandbox';
     this.field.setRegion(1);
     this.field.setLandmark(1);
+    this.stage.setLook(lookFor(1));
+    this.field.setLook(1);
     this.map.hide();
     this.battleHud.show(false);
     this.crowd.start(s.scenario, this.stage.look.soldiers);
@@ -1593,6 +1602,7 @@ export class Game {
     this.touch.update(this.input);
     const p = this.hero.position;
     this.stage.setShadowFocus(p.x, p.y, p.z, 60);
+    this.stage.advance(dt);
     this.stage.sampleFps(rawDt);
     // The map covers the whole screen: don't spend power drawing the field under it.
     if (this.screen !== 'map') this.stage.render();
