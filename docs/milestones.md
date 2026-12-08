@@ -77,7 +77,10 @@ kiddolink's pixel effects) or PS1-style (Wildenza, postdev, imaginais), which do
 **Uploaded 7 Dec** through the CLI on the owner's word: version `4160479c-a597-4b98-bebf-55343dda3068`; the Inspector's 25
 rows ticked (`qa-output/m12/inspector-4160479c.png`, read back from a fresh browser).
 
-**Next:** on the owner's go, a Player Fit Test on 1.3.0 with the categories (`--category 77 --category 3 --category 66`).
+**Fit test started 8 Dec** on the owner's go: `92d9a5c2-35c0-41e6-8f57-6cb7aebe0b6f`, 500 gameplays, any device, both
+orientations, categories 77, 3, 66 (comparable with 1.0.0's 4m 17s).
+
+**Next:** read it (`npx poki player-fit-tests get 92d9a5c2-35c0-41e6-8f57-6cb7aebe0b6f`) into `docs/poki-results.md`.
 
 ## Status on 6 Dec 2026 (version 1.2.0: back to 1.0.0, with the run fix, the flag and fewer ads)
 
