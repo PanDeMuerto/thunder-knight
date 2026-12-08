@@ -302,11 +302,6 @@
   color: #6fd6cf;
 }
 
-/* The way to the flag in a break (1.2.0): the flag ring's gold, not the banner's under-attack blue. */
-.edge-arrow[data-kind='flag'] {
-  color: #f2c94c;
-}
-
 .edge-arrow[data-kind='crate'] {
   color: #c9c2ff;
 }

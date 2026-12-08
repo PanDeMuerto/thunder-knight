@@ -18,7 +18,6 @@ export const JA: Record<StringKey, string> = {
   sentryGun: 'セントリーガン',
   nextWave: '次のウェーブ',
   goTruck: 'トラックへ',
-  goFlag: '旗へ向かおう',
   buy: '買う',
   downCaptain: '隊長を倒せ！',
   stepAside: 'よけて！',

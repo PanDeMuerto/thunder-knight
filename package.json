@@ -1,6 +1,6 @@
 {
   "name": "thunder-knight",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "type": "module",
   "description": "Casual third-person wave shooter for the web: one stranger with modern guns holds the banner against a medieval army.",
@@ -21,7 +21,6 @@
     "record": "node tools/qa/record.mjs",
     "assets:soldiers": "node tools/assets/soldiers.mjs",
     "assets:field": "node tools/assets/field.mjs",
-    "assets:fx": "node tools/assets/fx.mjs",
     "assets:hero": "node tools/assets/hero.mjs",
     "audio": "python tools/audio/build_audio.py",
     "perf": "node tools/qa/perf.mjs",

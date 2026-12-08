@@ -121,6 +121,9 @@ still open is the owner's: their checks on a real phone, the store title, and Po
       hours. To pass: an average of 3+ minutes and at least 25% of players playing 3+ minutes.
 - [ ] Watch the playtest recordings and the Player Fit Test's result, fix the worst moment, then the Web Fit test
       (Level 4).
+- [x] 1.4.0 (8 Dec 2026, through the CLI): 1.0.0's game again. Version `671ff17f-03ca-4d81-877a-47397499c3db`.
+      Inspector 25 of 25 (`qa-output/m12/inspector-671ff17f.png`, read back from a fresh browser) on 1.4.0's QA
+      (`docs/milestones.md`, 8 Dec). No fit test yet.
 - [x] 1.3.0 (7 Dec 2026, through the CLI): version `4160479c-a597-4b98-bebf-55343dda3068`. Inspector 25 of 25, the
       same checks as 1.2.0 on 1.3.0's QA (`docs/milestones.md`). Fit test `92d9a5c2…` started 8 Dec with categories.
 - [x] 1.2.0 (6 Dec 2026, through the CLI): version `150c40a2-aa58-403b-958b-f35a76283072`. Inspector 25 of 25

@@ -766,21 +766,11 @@ export class CrowdSim {
     return this.phase[i]!;
   }
 
-  /**
-   * How many of a wagon's or ram's crew are on their feet. Only those still on it (`carrier`): a fallen pusher's slot
-   * is freed after a while and a new soldier can spawn into it (1.2.0: that newcomer was counted as crew, so the real
-   * last pusher's fall didn't abandon the ram, and once the newcomer fell nothing did; the crewless ram stood unbeaten
-   * and bullet-proof, and its wave never ended).
-   */
+  /** How many of a wagon's or ram's crew are on their feet. */
   crewUp(i: number): number {
     let n = 0;
-    for (const c of this.wagons.get(i)?.crew ?? []) if (this.onCarrier(c, i) && this.isUp(c)) n++;
+    for (const c of this.wagons.get(i)?.crew ?? []) if (this.live[c] && this.isUp(c)) n++;
     return n;
-  }
-
-  /** Whether body `c` is (still) part of carrier `i`: live, and carried by it (not a newcomer in a reused slot). */
-  private onCarrier(c: number, i: number): boolean {
-    return this.live[c] === 1 && this.carrier[c] === i;
   }
 
   /** A wheel breaks: the wagon stalls at its `stallAt`, and collapses with the last one (its army runs). */
@@ -797,7 +787,7 @@ export class CrowdSim {
     const parts = this.wagons.get(wagon);
     if (this.wheelsBroken[wagon] === w.stallAt) {
       // Stalled: the crossbows shoot faster, and footmen spill out of the back.
-      for (const c of parts?.crew ?? []) if (this.onCarrier(c, wagon)) this.reloadScale[c] = w.stalledReload;
+      for (const c of parts?.crew ?? []) this.reloadScale[c] = w.stalledReload;
       const h = this.heading[wagon]!;
       const bx = b.x[wagon]! + Math.sin(h) * 2.6;
       const bz = b.z[wagon]! + Math.cos(h) * 2.6;
@@ -810,7 +800,7 @@ export class CrowdSim {
     if (this.wheelsBroken[wagon]! >= w.wheels.length && this.isUp(wagon)) {
       // The crew tumble off as it collapses.
       for (const c of parts?.crew ?? []) {
-        if (!this.onCarrier(c, wagon)) continue;
+        if (!this.live[c]) continue;
         this.carrier[c] = -1;
         this.lift[c] = 0;
         if (this.isUp(c)) this.knock(c, 0, 0);
@@ -1293,7 +1283,7 @@ export class CrowdSim {
     const own = this.wagons.get(i);
     if (own && !own.wheels.length) {
       for (const c of own.crew) {
-        if (!this.onCarrier(c, i)) continue;
+        if (!this.live[c]) continue;
         this.carrier[c] = -1;
         this.lift[c] = 0;
         if (this.isUp(c)) this.knock(c, b.x[c]! - b.x[i]!, b.z[c]! - b.z[i]!);

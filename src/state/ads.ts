@@ -11,15 +11,13 @@ import type { GameState } from './gameState';
 export type CommercialPoint = 'nextWave' | 'result';
 
 /**
- * An interstitial at a natural stop: starting the next wave in a break (off since 1.1.0), or leaving a result card
- * once `ADS.commercialEveryBattles` battles have been finished since the last one (`finished` counts this battle).
- * Never in Battle 1 (it's onboarding), and not straight after a rewarded ad at the same stop.
+ * An interstitial at a natural stop: pressing Next wave in a break, or leaving a result card. Never in Battle 1 (it's
+ * onboarding), and not straight after a rewarded ad at the same stop.
  */
-export function commercialAllowed(point: CommercialPoint, battleId: number, rewardedHere: boolean, finished = 0): boolean {
+export function commercialAllowed(point: CommercialPoint, battleId: number, rewardedHere: boolean): boolean {
   if (battleId < ADS.firstBattleWithCommercials) return false;
   if (rewardedHere && ADS.skipCommercialAfterRewarded) return false;
-  if (point === 'nextWave') return ADS.commercialOnNextWave;
-  return ADS.commercialOnResultCard && finished >= ADS.commercialEveryBattles;
+  return point === 'nextWave' ? ADS.commercialOnNextWave : ADS.commercialOnResultCard;
 }
 
 /** Whether a battle gets a rift crate in one of its breaks: from Battle 4, about every other battle. */

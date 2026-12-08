@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { t } from '@/content/strings';
-import { FLAG_PAD, GREYBOX } from '@/content/tuning';
+import { GREYBOX } from '@/content/tuning';
 import { ENEMY, type CrowdSim } from '@/crowd/crowdSim';
 import type { GameState } from '@/state/gameState';
 import type { BattleHud } from '@/ui/battleHud';
@@ -34,15 +34,13 @@ export interface OnboardingHost {
   readonly shop: ShopPanel;
   /** Seconds since the player last looked; total degrees looked. */
   readonly look: { since: number; total: number };
-  readonly buttons: { grenade: HTMLElement; gun: HTMLElement; support: HTMLElement };
+  readonly buttons: { grenade: HTMLElement; gun: HTMLElement; next: HTMLElement; support: HTMLElement };
   /** The result card's primary button and the map's Fight button, when shown. */
   cardButton(): HTMLElement | null;
   fightButton(): HTMLElement | null;
   /** Reveals a touch button (the gun's ammo ring, grenades). */
   revealButton(name: 'gun' | 'grenade' | 'support', shown: boolean): void;
   showShopRing(shown: boolean): void;
-  /** Closes Rosie's shop (as ✕ does: it stays shut until the hero steps out of her ring). */
-  closeShop(): void;
   measure(category: string, what: string, action: string): void;
   save(): void;
 }
@@ -227,11 +225,9 @@ export class Onboarding {
         h.shop.only(['gun:pistol']);
         break;
       case 'nextwave':
-        // 1.1.0: the next wave starts at the flag. The game shows its gold pad and the edge arrow; the prompt names it.
-        // The first purchase made, the shop closes by itself: on a phone held upright its sheet covers the move stick.
         h.shop.only(null);
-        h.closeShop();
         h.battleHud.reveal('next', true);
+        h.battleHud.showNext(true);
         break;
       case 'wave2':
         h.battleHud.reveal('health', true);
@@ -328,10 +324,8 @@ export class Onboarding {
         break;
       }
       case 'nextwave': {
-        // Walk back to the flag (1.1.0). Footprints lead there at once; Rosie says it again if he dawdles.
-        spec = { text: t('goFlag') };
-        const pad = FLAG_PAD;
-        this.stuck(t('rosie.ready'), () => h.markers.setTrail({ fromX: h.hero.position.x, fromZ: h.hero.position.z, toX: pad.x, toZ: pad.z }), { pulse: 10, rosie: 20, world: 0 });
+        spec = { keys: ['mouse-left', 'Enter'], hand: 'tap', target: h.buttons.next, text: t('nextWave') };
+        this.stuck(t('rosie.ready'), null, { pulse: 10, rosie: 20, world: 99 });
         if (battle?.phase === 'wave') this.go('wave2');
         break;
       }

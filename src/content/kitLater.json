@@ -11,6 +11,7 @@
     "lilyA",
     "lilyB",
     "stump",
+    "treeRound",
     "mountainA",
     "mountainB",
     "mountainC",
@@ -20,10 +21,6 @@
     "weaponrack",
     "treeBurnt",
     "treesBurnt",
-    "stumpBurnt",
-    "f_tallPine",
-    "f_cone",
-    "f_bare",
-    "f_bareB"
+    "stumpBurnt"
   ]
 }

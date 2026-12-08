@@ -22,7 +22,33 @@ Each milestone ends with something testable. The **Exit** list is the definition
 | M10 | Ending and Last Stand | Final boss, ending, Last Stand mode | 1 | ✅ Done (0.22.0) |
 | M11 | Polish and performance | Tiers, phone perf, loading, size, 11 languages, accessibility, credits | 2 | ✅ Done (0.25.0) |
 | M12 | Poki release | Thumbnails, store texts, screenshots, checklist, zip; the owner uploads | 1 | ✅ 1.0.0 on Poki; Player Fit Test passed (4m 17s) |
-| M13+ | Live operations | Updates every 1–2 weeks per GDD §20 | ongoing | 🟨 1.3.0 on Poki 7 Dec (the look pass; version `4160479c`, Inspector 25/25); 1.2.0's fit test 3m 11s, untargeted (see below) |
+| M13+ | Live operations | Updates every 1–2 weeks per GDD §20 | ongoing | 🟨 1.4.0 = 1.0.0's game again, on Poki 8 Dec (`docs` below); 1.3.0's fit test 3m 23s, 1.2.0's 3m 11s (untargeted) |
+
+## Status on 8 Dec 2026 (version 1.4.0: 1.0.0's game again)
+
+**1.3.0's Player Fit Test** (`92d9a5c2…`, categories 77, 3, 66): 203 s (3m 23s) at 475 of 500 gameplays, fps 58.5
+average. Better than 1.2.0's untargeted 3m 11s, well under 1.0.0's 4m 17s (`docs/poki-results.md`).
+
+**The owner's call:** go back to 1.0.0, re-upload it and make it the base to iterate on. 1.4.0 is 1.0.0's game
+exactly: `src`, `tests`, `tools` and `public` restored from the 1.0.0 commit (`2a3fdf6`), only the version number
+changed. The Poki zip matches `release/thunder-knight-1.0.0-poki.zip` byte for byte but for the version string (the
+main script's name and `index.html`'s reference to it). Kept from later: the docs, `poki.json`, `@poki/cli` and the
+QA scripts in `qa-output/`. Set aside on pushed branches: `release/1.2.0` (the run fix, walk to the flag,
+interstitials every 4 battles, the stuck-ram fix) and `release/1.3.0` (the look pass); `release/1.1.0` as before.
+Nothing from them is in 1.4.0, so the run's torso snap and the ram that can stand unpushed (Battle 12 on) are back:
+candidates for the first iterations.
+
+**QA on 1.4.0** (headless, no tabs): `npm test` (152), lint; `qa`, `qa:poki`, `qa:hud` (19 screens), `qa:edges` pass.
+`qa:battles` won Battles 1–19 and lost Battle 20 on both tries at the Iron Ox, 1.0.0's known borderline; replayed
+alone twice (`qa-output/m9/bot-region3.mjs 20`) it won both with the banner at 160%. `qa:soak` (30 waves, at most 73
+draw calls), `qa:build` on both zips and with Poki's real SDK pass.
+Zips: `release/thunder-knight-1.4.0-poki.zip` and `-itch.zip` (1,938 KB first download, 4,909 KB in all).
+
+**Uploaded 8 Dec** through the CLI on the owner's word: version `671ff17f-03ca-4d81-877a-47397499c3db`; the Inspector's
+25 rows ticked (`qa-output/m12/inspector-671ff17f.png`, read back from a fresh browser). No fit test started.
+
+**Next:** the owner's first change on 1.0.0's base. Candidates from what was learnt: the run fix, the stuck-ram fix,
+the hypotheses in `docs/poki-results.md` (phones, "Go to the truck"), one change per fit test, each with categories.
 
 ## Status on 7 Dec 2026 (version 1.3.0: skies, seasons and a livelier army)
 

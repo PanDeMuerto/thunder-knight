@@ -3,12 +3,10 @@
  * through `PlatformSession`, which enforces Poki's rules; these switches only decide when the game *asks*.
  */
 export const ADS = {
-  /** Interstitial when the next wave starts in a break (off since 1.1.0: the owner cut interstitials to one per 4 battles). */
-  commercialOnNextWave: false,
-  /** Interstitial on Continue or Retry from a victory or defeat card, once every `commercialEveryBattles` battles. */
+  /** Interstitial when the player presses Next wave in a wave break. */
+  commercialOnNextWave: true,
+  /** Interstitial on Continue or Retry from a victory or defeat card. */
   commercialOnResultCard: true,
-  /** Battles finished (won or lost, Battle 1 included) between interstitials: one after Battles 4, 8, 12… (1.1.0). */
-  commercialEveryBattles: 4,
   /** No interstitials until this battle number (Battle 1 is onboarding). */
   firstBattleWithCommercials: 2,
   /** Skip the Next-wave interstitial if a rewarded ad already played in this break. */

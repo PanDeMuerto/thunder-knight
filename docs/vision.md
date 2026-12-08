@@ -107,6 +107,7 @@ held either way. They have 3 minutes or 30, never read a tutorial, and leave if 
 | Repository (2026-11-25) | **Public on GitHub**: PanDeMuerto/thunder-knight, licensed audio included | The owner's call |
 | Look (2026-12-07) | **More variety and polish from the local packs and the owner's itch library**: a sky, light, season and woods per battle; varied soldiers and weapons; new flashes. Binbun's seven CC0 packs downloaded with the owner's yes | The owner's call ("update the visuals, polish it, add more variability") |
 | Fit tests (2026-12-07) | **1.2.0's untargeted test not re-run**; the next one is on 1.3.0, with the game's categories | The owner's call |
+| Base version (2026-12-08) | **Back to 1.0.0's game, exactly** (1.4.0), as the base to iterate on; 1.2.0 and 1.3.0 set aside on branches, so the walk to the flag, ads every 4 battles and the look pass above are not in the game | The owner's call: 1.0.0's fit test (4m 17s) was well above 1.3.0's (3m 23s) |
 
 Don't change these without asking the owner.
 

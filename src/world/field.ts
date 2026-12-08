@@ -1,12 +1,9 @@
 import * as THREE from 'three';
-import { battle } from '@/content/battles';
-import { GROUND_LOOK, LANDMARKS, REGION1_BASE, riverDressing, SOIL, STREAMS, TREE_LINES } from '@/content/fields';
-import { type GroundLook, HILLS, lookFor } from '@/content/looks';
+import { GROUND_LOOK, GROUND_TINT, LANDMARKS, REGION1_BASE, riverDressing, SOIL, STREAMS, TREE_LINES } from '@/content/fields';
 import { ROSIE_LOOK } from '@/content/rosieLook';
-import { FLAG_PAD, GREYBOX } from '@/content/tuning';
-import { SHADOW_LAYER, type QualityTier } from '@/render/stage';
-import { FieldKit, type Footprint } from './fieldKit';
-import { farHills, meadowPlacements, woodsPlacements } from './woods';
+import { GREYBOX } from '@/content/tuning';
+import { SHADOW_LAYER } from '@/render/stage';
+import type { FieldKit, Footprint } from './fieldKit';
 import { queenBanner } from './bannerModel';
 import type { RosieFigure } from './rosieFigure';
 
@@ -57,17 +54,11 @@ export class Field {
   private kit: FieldKit | null = null;
   /** The battle's landmark and what of it blocks (swapped at each battle start). */
   private landmark: THREE.Group | null = null;
-  /** The meadow's ground, out to the far hills (shaped per region, painted per battle, 1.3.0). */
+  /** The meadow's ground (its colour tinted per region, `GROUND_TINT`). */
   private readonly groundMesh: THREE.Mesh;
-  /** The region's fixed skyline (M9: mountains, the Keep) and which region it is. */
+  /** The region's tree line (M9) and which region it is. */
   private trees: THREE.Group | null = null;
   private region = 0;
-  /** The battle's woods and meadow tufts (1.3.0, `world/woods.ts`), and which battle's look is up. */
-  private woods: THREE.Group | null = null;
-  private meadow: THREE.Group | null = null;
-  private lookId = 0;
-  /** Shares of the woods and tufts drawn on the quality tier (their lists are shuffled, so a share covers all). */
-  private tier: QualityTier = 'high';
   private readonly landmarkBlockers: [number, number, number, number][] = [];
   private readonly landmarkSolids: [number, number, number, number, number, number][] = [];
 
@@ -116,86 +107,15 @@ export class Field {
     }
   }
 
-  /** Shapes a region's far hills and shows its fixed skyline (the Highland Pass's mountains, the Iron Keep). */
+  /** Shows a region's tree line beyond the hedge (M9: Region 1's pines, the Riverlands' leafy trees). */
   setRegion(region: number): void {
     const list = TREE_LINES[region] ?? TREE_LINES[1]!;
     if (!this.kit || region === this.region) return;
     this.region = region;
-    this.shapeGround();
-    if (this.trees) {
-      this.group.remove(this.trees);
-      FieldKit.disposeGroup(this.trees);
-    }
-    this.trees = this.kit.build(list, (x, z) => this.heightAt(x, z), false).group;
+    (this.groundMesh.material as THREE.MeshLambertMaterial).color.setHex(GROUND_TINT[region] ?? 0xffffff);
+    if (this.trees) this.group.remove(this.trees);
+    this.trees = this.kit.build(list, (x, z) => this.heightAt(x, z)).group;
     this.group.add(this.trees);
-    // The woods stand on the hills: a new shape needs them placed again.
-    this.lookId = 0;
-  }
-
-  /**
-   * A battle's look on the field (1.3.0, `content/looks.ts`): the ground's colours, its woods beyond the hedge and the
-   * meadow's tufts and flowers. Call after `setRegion` and `setLandmark` (the tufts keep off the landmark and water).
-   */
-  setLook(battleId: number): void {
-    if (!this.kit || battleId === this.lookId) return;
-    this.lookId = battleId;
-    const look = lookFor(battleId);
-    this.paintGround(look.ground);
-    const height = (x: number, z: number): number => this.heightAt(x, z);
-    if (this.woods) {
-      this.group.remove(this.woods);
-      FieldKit.disposeGroup(this.woods);
-    }
-    const region = battle(battleId).region;
-    // The Iron Keep stands in the north: its woods keep clear of it.
-    this.woods = this.kit.build(woodsPlacements(look.woods, battleId, region === 4 ? 45 : 0), height, false).group;
-    this.group.add(this.woods);
-    if (this.meadow) {
-      this.group.remove(this.meadow);
-      FieldKit.disposeGroup(this.meadow);
-    }
-    this.meadow = this.kit.build(meadowPlacements(look.woods, battleId, (x, z) => this.openGround(x, z, battleId)), height, false).group;
-    this.group.add(this.meadow);
-    this.applyTier();
-  }
-
-  /** Thins the woods and tufts on the lower quality tiers. */
-  setTier(tier: QualityTier): void {
-    this.tier = tier;
-    this.applyTier();
-  }
-
-  private applyTier(): void {
-    const share = (group: THREE.Group | null, part: number): void =>
-      group?.traverse((o) => {
-        const mesh = o as THREE.InstancedMesh;
-        if (!mesh.isInstancedMesh) return;
-        const all = mesh.instanceMatrix.count;
-        mesh.count = Math.max(1, Math.round(all * part));
-      });
-    share(this.woods, { high: 1, low: 0.75, lowest: 0.5 }[this.tier]);
-    share(this.meadow, { high: 1, low: 0.6, lowest: 0.3 }[this.tier]);
-  }
-
-  /**
-   * Room for a grass tuft: not on the banner's flag ring or the hilltop, the shop's ring and the truck, the worn track,
-   * the battle's water, soil and landmark (with a margin), or where the hero starts.
-   */
-  private openGround(x: number, z: number, battleId: number): boolean {
-    const { bannerAt, shopSpot, truckAt, battleStart } = GREYBOX;
-    if (Math.hypot(x - bannerAt.x, z - bannerAt.z) < FLAG_PAD.radius + 2) return false;
-    if (Math.hypot(x - shopSpot.x, z - shopSpot.z) < shopSpot.radius + 1.5) return false;
-    if (Math.abs(x - truckAt.x) < 4.5 && Math.abs(z - truckAt.z) < 5) return false;
-    if (Math.hypot(x - battleStart.x, z - battleStart.z) < 2.5) return false;
-    const { track } = GROUND_LOOK;
-    if (Math.min(distanceToLine(x, z, track.points), distanceToLine(x, z, track.camp)) < track.half + 0.6) return false;
-    const stream = STREAMS[battleId];
-    if (stream && distanceToLine(x, z, stream.points) < stream.width / 2 + 2) return false;
-    for (const s of SOIL[battleId] ?? []) if (Math.abs(x - s.x) < s.width / 2 + 1 && Math.abs(z - s.z) < s.depth / 2 + 1) return false;
-    for (const [x0, , z0, x1, , z1] of this.allSolids()) if (x > x0 - 1.5 && x < x1 + 1.5 && z > z0 - 1.5 && z < z1 + 1.5) return false;
-    // Landmark pieces that don't block (crops, crates, tents): keep the tufts out of their corner of the field.
-    for (const p of LANDMARKS[battleId] ?? []) if (Math.hypot(x - p.x, z - p.z) < 3) return false;
-    return true;
   }
 
   /** Shows a battle's landmark (GDD §13.2), or none. From Region 2, its stream gets reeds and lilies. */
@@ -291,13 +211,9 @@ export class Field {
     this.shopMarker.rotation.y += dt * 1.5;
   }
 
-  /**
-   * Ground height at a point: flat, with the banner's gentle hill (high ground, GDD §5.2), and the far hills on the
-   * horizon (1.3.0), which start well outside the field.
-   */
+  /** Ground height at a point: flat, with the banner's gentle hill (high ground, GDD §5.2). */
   heightAt(x: number, z: number): number {
     const { bannerAt, bannerHill } = GREYBOX;
-    if (Math.abs(x) > HILLS.start * 0.7 || Math.abs(z) > HILLS.start * 0.7) return farHills(x, z, this.region || 1);
     const d = Math.hypot(x - bannerAt.x, z - bannerAt.z) / bannerHill.radius;
     if (d >= 1) return 0;
     const s = 1 - d * d;
@@ -372,59 +288,25 @@ export class Field {
     return this.sweep(ax, ay, az, bx, by, bz, 0) >= 1;
   }
 
-  /**
-   * The ground: the meadow, and since 1.3.0 the land round it out to the far hills (about 165 m each way, where the fog
-   * is complete), so the woods and hills stand on ground. About 1.7 m between vertices, as before.
-   */
   private ground(): THREE.Mesh {
-    const size = 2 * (HILLS.start + HILLS.rise);
-    const segments = Math.round(size / 1.7);
-    const geometry = new THREE.PlaneGeometry(size, size, segments, segments);
+    const size = GREYBOX.size + 80;
+    const geometry = new THREE.PlaneGeometry(size, size, 120, 120);
     geometry.rotateX(-Math.PI / 2);
-    geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(geometry.attributes.position!.count * 3), 3));
-    const mesh = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true }));
-    mesh.receiveShadow = true;
-    this.groundMeshShape(geometry);
-    this.paintGroundOf(geometry, lookFor(1).ground);
-    return mesh;
-  }
-
-  /** Lifts the ground to the region's far hills. */
-  private shapeGround(): void {
-    this.groundMeshShape(this.groundMesh.geometry);
-  }
-
-  private groundMeshShape(geometry: THREE.BufferGeometry): void {
     const pos = geometry.attributes.position!;
-    for (let i = 0; i < pos.count; i++) pos.setY(i, this.heightAt(pos.getX(i), pos.getZ(i)));
-    pos.needsUpdate = true;
-    geometry.computeVertexNormals();
-    geometry.computeBoundingSphere();
-  }
-
-  /** Paints the ground in a battle's colours (1.3.0). */
-  private paintGround(look: GroundLook): void {
-    this.paintGroundOf(this.groundMesh.geometry, look);
-  }
-
-  private paintGroundOf(geometry: THREE.BufferGeometry, look: GroundLook): void {
-    const pos = geometry.attributes.position!;
-    const colors = geometry.attributes.color as THREE.BufferAttribute;
-    const meadow = new THREE.Color(look.meadow);
-    const hill = new THREE.Color(look.hill);
-    const beyond = new THREE.Color(look.beyond);
-    const hills = new THREE.Color(look.hills);
+    const colors: number[] = [];
+    const meadow = new THREE.Color(0x8fbf62);
+    const hill = new THREE.Color(0xa3c96e);
+    const beyond = new THREE.Color(0x9cbf7a);
     const worn = new THREE.Color(GROUND_LOOK.track.color);
     const { patches, track } = GROUND_LOOK;
     const c = new THREE.Color();
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
       const z = pos.getZ(i);
-      const y = pos.getY(i);
+      const y = this.heightAt(x, z);
+      pos.setY(i, y);
       const outside = Math.max(Math.abs(x), Math.abs(z)) > this.half;
-      const far = Math.max(Math.abs(x), Math.abs(z)) > HILLS.start * 0.7;
-      if (far) c.copy(beyond).lerp(hills, Math.min(1, y / 10));
-      else c.copy(outside ? beyond : meadow).lerp(hill, Math.min(1, y / GREYBOX.bannerHill.height));
+      c.copy(outside ? beyond : meadow).lerp(hill, Math.min(1, y / GREYBOX.bannerHill.height));
       // Soft patches: two slow waves across the meadow, lighter and darker by a few percent.
       const [a, b] = patches.wavelengths;
       const wave = Math.sin((x * 0.8 + z * 0.6) * ((Math.PI * 2) / a)) * Math.sin((x * -0.5 + z * 0.87) * ((Math.PI * 2) / b));
@@ -433,9 +315,13 @@ export class Field {
       const d = Math.min(distanceToLine(x, z, track.points), distanceToLine(x, z, track.camp));
       const wear = 1 - smooth(track.half, track.half + track.soft, d);
       if (wear > 0 && !outside) c.lerp(worn, wear * track.strength);
-      colors.setXYZ(i, c.r, c.g, c.b);
+      colors.push(c.r, c.g, c.b);
     }
-    colors.needsUpdate = true;
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geometry.computeVertexNormals();
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true }));
+    mesh.receiveShadow = true;
+    return mesh;
   }
 
   /** Queen Ada's banner (`bannerModel.ts`) on the hilltop, with the capture ring round it. */

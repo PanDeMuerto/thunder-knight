@@ -18,7 +18,6 @@ export const TR: Record<StringKey, string> = {
   sentryGun: 'Taret',
   nextWave: 'Sonraki dalga',
   goTruck: 'Kamyonete git',
-  goFlag: 'Bayrağa git',
   buy: 'Satın al',
   downCaptain: 'Kaptanı indir!',
   stepAside: 'Kenara çekil!',

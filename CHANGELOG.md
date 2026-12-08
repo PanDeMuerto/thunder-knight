@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 (2026-12-08): back to 1.0.0
+
+1.0.0 kept players longest on Poki (4m 17s, against 3m 52s for 1.1.0 and 3m 23s for 1.3.0), so this is 1.0.0's
+game again, exactly as it was, as the base for the next changes: the Next wave button, an interstitial at Next wave
+from Battle 2, Larkmoor's original look. 1.2.0 and 1.3.0 are kept aside.
+
 ## 1.3.0 (2026-12-07): skies, seasons and a livelier army
 
 - **A real sky:** soft cartoon clouds drift slowly over every battle, and each battle has its own time of day and

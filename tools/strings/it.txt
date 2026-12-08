@@ -268,5 +268,3 @@ army.banner|Stendardo
 army.banner.note|+20% di salute dello stendardo
 error.start|Il gioco non è partito su questo dispositivo. Prova un altro browser o aggiorna questo.
 error.noSave|In questa finestra del browser i progressi non si possono salvare.
-# 1.2.0: walk to the flag
-goFlag|Vai alla bandiera

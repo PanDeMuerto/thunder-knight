@@ -26,8 +26,6 @@ const check = (ok, message) => {
 };
 
 const ORDER_DESKTOP = ['move', 'aim', 'shoot', 'gold', 'mob', 'truck', 'buy', 'nextwave', 'captain', 'map'];
-/** The flag's ring round its pole (content/tuning.ts `FLAG_PAD`): walking onto it starts the next wave (1.2.0). */
-const FLAG = { x: 0, z: -9.6 };
 const ORDER_TOUCH = ORDER_DESKTOP.filter((s) => s !== 'shoot');
 
 const browser = await launch();
@@ -224,26 +222,19 @@ async function run(device) {
   check(bought, label(`buying pistol ★2 passes Buy${bought ? '' : ` (gold ${before.gold}, card "${before.card}"${after})`}`));
   await shot('06-next');
 
-  // 8. The next wave (1.2.0): the shop closes by itself after the first purchase (on a phone upright its sheet covers
-  // the stick); walk back to the flag's gold pad, by keys or the stick; standing on it starts wave 2.
+  // 8. Next wave: Enter on desktop, the button on touch.
   await sleep(300);
-  check(!(await page.evaluate(() => window.__game.shop.isOpen)), label('the shop closes by itself after the first purchase'));
-  check(await page.evaluate(() => window.__game.markers.pad.visible), label('the flag pad shows once the pistol is bought'));
-  await walkTo(FLAG.x, FLAG.z, 1.0, async () => (await step()) !== 'nextwave');
-  check((await waitStep('wave2', 6000)) === 'wave2', label('walking onto the flag starts wave 2'));
+  if (touch) await press('.btn-next');
+  else await page.keyboard.press('Enter');
+  check((await waitStep('wave2', 6000)) === 'wave2', label('Next wave starts wave 2'));
 
-  // 9–10. Wave 2, the break: to Rosie's truck and back to the flag.
+  // 9–10. Wave 2, the optional break, Next wave again.
   await fight(async () => (await phase()) === 'break');
   check((await waitStep('break2', 10000)) === 'break2', label('wave 2 cleared'));
   await sleep(500);
-  await walkTo(7, 2.2, 1.2, async () => page.evaluate(() => window.__game.shop.isOpen));
-  // Done shopping: ✕ (on a phone upright the shop's sheet covers the stick; on a computer walking out shuts it too).
-  await sleep(300);
-  if (await page.evaluate(() => window.__game.shop.isOpen)) await press('.shop-close');
-  await sleep(300);
-  check(await page.isVisible('.hud-guide'), label('after the shop, "Go to the flag" leads the way'));
-  await walkTo(FLAG.x, FLAG.z, 1.0, async () => (await phase()) === 'wave');
-  check((await waitStep('captain', 8000)) === 'captain', label('wave 3 (the captain) starts at the flag'));
+  if (touch) await press('.btn-next');
+  else await page.keyboard.press('Enter');
+  check((await waitStep('captain', 8000)) === 'captain', label('wave 3: the captain'));
   await shot('07-captain');
 
   // 11. Down the captain: the rout, then the rest of the wave.

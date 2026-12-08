@@ -1,22 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { BATTLES, battle } from '@/content/battles';
 import { LANDMARKS, PIECE_SCALE, REGION1_BASE, riverDressing, STREAMS, TREE_LINES, type PieceId } from '@/content/fields';
-import { lookFor } from '@/content/looks';
 import KIT from '@/content/kitLater.json';
-import { meadowPlacements, woodsPlacements } from '@/world/woods';
 
 const later = new Set<string>(KIT.later);
 
-/**
- * Every piece a battle's field shows: the shared dressing, its region's skyline, its landmark and stream, and (1.3.0)
- * its woods and meadow.
- */
+/** Every piece a battle's field shows: the shared dressing, its region's tree line, its landmark and stream. */
 function piecesOf(id: number): Set<PieceId> {
   const { region } = battle(id);
   const out = new Set<PieceId>(['truck']);
-  const { woods } = lookFor(id);
-  const dressing = [...woodsPlacements(woods, id, region === 4 ? 45 : 0), ...meadowPlacements(woods, id, () => true)];
-  for (const p of [...REGION1_BASE, ...(TREE_LINES[region] ?? TREE_LINES[1]!), ...(LANDMARKS[id] ?? []), ...dressing]) out.add(p.piece);
+  for (const p of [...REGION1_BASE, ...(TREE_LINES[region] ?? TREE_LINES[1]!), ...(LANDMARKS[id] ?? [])]) out.add(p.piece);
   const stream = STREAMS[id];
   if (stream && region >= 2) for (const p of riverDressing(stream)) out.add(p.piece);
   return out;

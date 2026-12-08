@@ -268,5 +268,3 @@ army.banner|깃발
 army.banner.note|깃발 체력 +20%
 error.start|이 기기에서 게임을 시작할 수 없습니다. 다른 브라우저를 쓰거나 이 브라우저를 업데이트하세요.
 error.noSave|이 브라우저 창에서는 진행 상황을 저장할 수 없습니다.
-# 1.2.0: walk to the flag
-goFlag|깃발로 가세요

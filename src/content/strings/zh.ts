@@ -18,7 +18,6 @@ export const ZH: Record<StringKey, string> = {
   sentryGun: '哨戒炮',
   nextWave: '下一波',
   goTruck: '去卡车那儿',
-  goFlag: '前往旗帜',
   buy: '购买',
   downCaptain: '击倒队长！',
   stepAside: '快闪开！',

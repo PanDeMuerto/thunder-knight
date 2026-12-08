@@ -13,10 +13,7 @@ import { dedup, flatten, join, mergeDocuments, prune, quantize, weld } from '@gl
 
 const HEX = process.env.KAYKIT_HEX ?? 'C:/PROJECTS/ASSETS/3D/kaykit-medieval-hexagon/addons/kaykit_medieval_hexagon_pack/Assets/gltf';
 const FARM = process.env.POLYPIZZA_FARM ?? 'C:/PROJECTS/ASSETS/3D/polypizza-farm';
-// 1.3.0: KayKit Forest Nature (CC0, The Complete KayKit). Only Color1's geometry ships: the pack's eight colourways
-// are the same pieces with the palette's u shifted by an eighth each, which the game does per tree (`swatch`).
-const FOREST = process.env.KAYKIT_FOREST ?? 'C:/PROJECTS/ASSETS/3D/kaykit-complete/KayKit Forest Nature Pack 1.0/Assets/gltf/Color1';
-const forest = (name) => `${FOREST}/${name}_Color1.gltf`;
+const TREES = process.env.QUATERNIUS_TREES ?? 'C:/PROJECTS/ASSETS/3D/quaternius-trees';
 const OUT = fileURLToPath(new URL('../../public/assets/field/', import.meta.url));
 
 /** The game's name for each piece → its file. Region 1 is the Queen's land: blue roofs; the Baron's camp is red. */
@@ -36,6 +33,9 @@ const PIECES = {
   treeB: `${HEX}/decoration/nature/tree_single_B.gltf`,
   treesLarge: `${HEX}/decoration/nature/trees_A_large.gltf`,
   treesMedium: `${HEX}/decoration/nature/trees_A_medium.gltf`,
+  treesSmall: `${HEX}/decoration/nature/trees_B_small.gltf`,
+  treesBLarge: `${HEX}/decoration/nature/trees_B_large.gltf`,
+  treesBMedium: `${HEX}/decoration/nature/trees_B_medium.gltf`,
   rockA: `${HEX}/decoration/nature/rock_single_A.gltf`,
   rockB: `${HEX}/decoration/nature/rock_single_B.gltf`,
   rockC: `${HEX}/decoration/nature/rock_single_C.gltf`,
@@ -46,6 +46,8 @@ const PIECES = {
   lilyA: `${HEX}/decoration/nature/waterlily_A.gltf`,
   lilyB: `${HEX}/decoration/nature/waterlily_B.gltf`,
   stump: `${HEX}/decoration/nature/tree_single_A_cut.gltf`,
+  // Quaternius' round broadleaf tree (CC0, Poly Pizza): the Riverlands' woods.
+  treeRound: `${TREES}/tree-round.glb`,
   mountainA: `${HEX}/decoration/nature/mountain_A_grass_trees.gltf`,
   mountainB: `${HEX}/decoration/nature/mountain_B_grass.gltf`,
   mountainC: `${HEX}/decoration/nature/mountain_C_grass_trees.gltf`,
@@ -70,22 +72,6 @@ const PIECES = {
   truck: `${FARM}/truck.glb`,
   carrot: `${FARM}/carrot.glb`,
   wheat: `${FARM}/wheat.glb`,
-  // 1.3.0's woods (content/looks.ts): round oaks, umbrella trees, firs, tall pines, cone pines, bare trees, bushes,
-  // rocks and a grass tuft.
-  f_oak: forest('Tree_1_A'),
-  f_oakB: forest('Tree_1_B'),
-  f_umbrella: forest('Tree_3_A'),
-  f_cone: forest('Tree_4_A'),
-  f_fir: forest('Tree_5_A'),
-  f_firB: forest('Tree_5_B'),
-  f_tallPine: forest('Tree_7_A'),
-  f_bare: forest('Tree_Bare_1_A'),
-  f_bareB: forest('Tree_Bare_2_A'),
-  f_bush: forest('Bush_1_C'),
-  f_bushLow: forest('Bush_3_A'),
-  f_boulder: forest('Rock_3_A'),
-  f_rocks: forest('Rock_6_A'),
-  f_tuft: forest('Grass_1_B'),
 };
 
 const LATER = new Set(JSON.parse(readFileSync(new URL('../../src/content/kitLater.json', import.meta.url), 'utf8')).later);

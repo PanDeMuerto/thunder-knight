@@ -4,8 +4,6 @@ import { Spring } from '@/core/spring';
 import type { GunId } from '@/content/guns';
 import { heroGunFor } from '@/content/heroLook';
 import { HERO } from '@/content/tuning';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { FX_CELL, fxTexture, onCell } from '@/render/fxAtlas';
 import { SHADOW_LAYER } from '@/render/stage';
 import type { Field } from '@/world/field';
 import { HeroModel, type HeroAssets } from './heroModel';
@@ -39,10 +37,7 @@ export class Hero {
   private readonly velocity = new THREE.Vector3();
   private readonly body: THREE.Group;
   private readonly arm = new THREE.Group();
-  private readonly flash: THREE.Group;
-  /** The flash's two looks from behind and two from the side; each shot shows one of each. */
-  private readonly flashFronts: THREE.Mesh[];
-  private readonly flashSides: THREE.Mesh[];
+  private readonly flash: THREE.Mesh;
   private flashTime = 0;
   private readonly recoil = new Spring(260, 20);
   private readonly materials: THREE.Material[] = [];
@@ -86,33 +81,20 @@ export class Hero {
     grip.rotation.x = -0.25;
     this.arm.add(sleeve, hand, slide, grip);
     this.arm.position.copy(SHOULDER);
-    // A flash at the muzzle, shown for a few frames per shot (1.3.0: Binbun's soft flash masks, `render/fxAtlas.ts`):
-    // a star seen from behind and a cone of flame seen from the side.
-    // Plain blending in a warm yellow: an additive flash turns white against a bright sky.
-    const flashMaterial = new THREE.MeshBasicMaterial({
-      color: 0xffc35a,
-      alphaMap: fxTexture(),
-      transparent: true,
-      depthWrite: false,
-      toneMapped: false,
-      side: THREE.DoubleSide,
-      fog: false,
-    });
-    // The mask's soft glow made firm, with a white-hot core.
-    flashMaterial.onBeforeCompile = (shader) => {
-      shader.fragmentShader = shader.fragmentShader.replace(
-        '#include <alphamap_fragment>',
-        `{
-  float mask = texture2D(alphaMap, vAlphaMapUv).g;
-  diffuseColor.a = smoothstep(0.04, 0.45, mask);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.97, 0.86), smoothstep(0.5, 0.85, mask));
-}`,
-      );
-    };
-    this.flash = new THREE.Group();
-    this.flashFronts = [FX_CELL.frontA, FX_CELL.frontB].map((cell) => new THREE.Mesh(flashFront(cell), flashMaterial));
-    this.flashSides = [FX_CELL.sideA, FX_CELL.sideB].map((cell) => new THREE.Mesh(flashSide(cell), flashMaterial));
-    this.flash.add(...this.flashFronts, ...this.flashSides);
+    // A small four-pointed flash at the muzzle, shown for a few frames per shot.
+    this.flash = new THREE.Mesh(
+      flashGeometry(),
+      // Plain blending in a warm yellow: an additive flash turns white against a bright sky.
+      new THREE.MeshBasicMaterial({
+        color: 0xffc14d,
+        transparent: true,
+        opacity: 0.95,
+        depthWrite: false,
+        toneMapped: false,
+        side: THREE.DoubleSide,
+        fog: false,
+      }),
+    );
     this.flash.position.copy(MUZZLE);
     this.flash.visible = false;
     this.arm.add(this.flash);
@@ -267,10 +249,6 @@ export class Hero {
     this.flash.scale.setScalar((flashSize / 0.22) * (0.85 + Math.random() * 0.3) * inGun);
     this.model?.fire();
     this.flash.rotation.z = Math.random() * Math.PI;
-    const front = Math.random() < 0.5 ? 0 : 1;
-    const side = Math.random() < 0.5 ? 0 : 1;
-    this.flashFronts.forEach((m, i) => (m.visible = i === front));
-    this.flashSides.forEach((m, i) => (m.visible = i === side));
     this.flashTime = 0.05;
     this.recoil.kick(1.4);
   }
@@ -318,24 +296,30 @@ export class Hero {
   }
 }
 
-/** The flash seen from behind: a star across the barrel (the flash's −Z points down it), about 0.22 m round. */
-function flashFront(cell: number): THREE.BufferGeometry {
-  const g = onCell(new THREE.PlaneGeometry(0.5, 0.5), cell);
-  g.translate(0, 0, -0.03);
-  return g;
-}
-
-/**
- * The flash seen from the side: two crossed quads along the barrel, the mask's burst at the muzzle and its flame
- * reaching forward (the mask's u runs forward, down −Z).
- */
-function flashSide(cell: number): THREE.BufferGeometry {
-  const length = 0.78;
-  const a = onCell(new THREE.PlaneGeometry(length, 0.42), cell);
-  a.rotateY(Math.PI / 2);
-  // The burst sits about a fifth of the way into the mask: put that at the muzzle.
-  a.translate(0, 0, -length * 0.28);
-  const b = a.clone();
-  b.rotateZ(Math.PI / 2);
-  return mergeGeometries([a, b])!;
+/** Two crossed quads with a four-pointed star, facing down −Z, so the flash reads from behind and from the side. */
+function flashGeometry(): THREE.BufferGeometry {
+  const star = new THREE.Shape();
+  const points = 8;
+  for (let i = 0; i <= points; i++) {
+    const a = (i / points) * Math.PI * 2;
+    const r = i % 2 === 0 ? 0.22 : 0.07;
+    if (i === 0) star.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    else star.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  const face = new THREE.ShapeGeometry(star);
+  const side = new THREE.ShapeGeometry(star);
+  side.rotateY(Math.PI / 2);
+  side.translate(0, 0, -0.08);
+  face.translate(0, 0, -0.02);
+  const merged = new THREE.BufferGeometry();
+  const a = face.attributes.position!.array as Float32Array;
+  const b = side.attributes.position!.array as Float32Array;
+  const all = new Float32Array(a.length + b.length);
+  all.set(a);
+  all.set(b, a.length);
+  merged.setAttribute('position', new THREE.BufferAttribute(all, 3));
+  const ia = face.index ? Array.from(face.index.array) : [];
+  const ib = side.index ? Array.from(side.index.array).map((i) => i + a.length / 3) : [];
+  merged.setIndex([...ia, ...ib]);
+  return merged;
 }

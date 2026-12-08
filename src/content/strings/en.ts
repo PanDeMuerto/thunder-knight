@@ -20,7 +20,6 @@ export const EN = {
   sentryGun: 'Sentry Gun',
   nextWave: 'Next wave',
   goTruck: 'Go to the truck',
-  goFlag: 'Go to the flag',
   buy: 'Buy',
   downCaptain: 'Down the captain!',
   stepAside: 'Step aside!',

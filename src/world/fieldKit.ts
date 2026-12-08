@@ -38,26 +38,6 @@ const box = new THREE.Box3();
 /** The burnt orchard's pieces (Region 4): their leaves turn charcoal at load. */
 const BURNT = new Set<PieceId>(['treeBurnt', 'treesBurnt', 'stumpBurnt']);
 
-/** KayKit Forest Nature's colourways sit side by side in its palette: each one an eighth further along u. */
-const SWATCH_STEP = 0.125;
-
-const isForest = (id: PieceId): boolean => id.startsWith('f_');
-
-/**
- * The forest pieces' material (1.3.0): Lambert with the pack's palette, each copy's colourway (`aSwatch`, a u offset)
- * added to its texture coordinate, so one draw mixes gold, orange and red trees.
- */
-function forestMaterial(map: THREE.Texture | null, color: THREE.Color): THREE.MeshLambertMaterial {
-  const m = new THREE.MeshLambertMaterial({ map, color });
-  m.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aSwatch;')
-      .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n  vMapUv.x += aSwatch;\n#endif');
-  };
-  m.customProgramCacheKey = () => 'forest-swatch';
-  return m;
-}
-
 export class FieldKit {
   private readonly parts = new Map<PieceId, Part[]>();
   /** Each piece's bounds at its usual scale, centred on its origin. */
@@ -85,8 +65,7 @@ export class FieldKit {
             : BURNT.has(id) && std.map
               ? recolour(std.map, 60, 185, 28, { saturation: 0.2, light: 0.9 })
               : (std.map ?? null);
-        const color = std.color ?? new THREE.Color(1, 1, 1);
-        out = isForest(id) ? forestMaterial(map, color) : new THREE.MeshLambertMaterial({ map, color });
+        out = new THREE.MeshLambertMaterial({ map, color: std.color ?? new THREE.Color(1, 1, 1) });
         materials.set(m, out);
       }
       return out;
@@ -144,15 +123,9 @@ export class FieldKit {
 
   /**
    * The placements as one group: every piece's parts instanced over its copies. Returns the group and the solid
-   * placements' footprints (their bounds on the ground, a little inside the visible edge). `shadows: false`: nothing
-   * casts the sun's shadow (the woods beyond the hedge and the meadow's tufts). Forest pieces get their own copy of
-   * the geometry carrying each copy's colourway, so `disposeGroup` can free it with the group.
+   * placements' footprints (their bounds on the ground, a little inside the visible edge).
    */
-  build(
-    placements: readonly Placement[],
-    heightAt: (x: number, z: number) => number,
-    shadows = true,
-  ): { group: THREE.Group; solids: Footprint[] } {
+  build(placements: readonly Placement[], heightAt: (x: number, z: number) => number): { group: THREE.Group; solids: Footprint[] } {
     const group = new THREE.Group();
     const solids: Footprint[] = [];
     const byPiece = new Map<PieceId, Placement[]>();
@@ -165,20 +138,12 @@ export class FieldKit {
     const place = new THREE.Matrix4();
     for (const [id, list] of byPiece) {
       for (const part of this.parts.get(id)!) {
-        let geometry = part.geometry;
-        if (isForest(id)) {
-          geometry = part.geometry.clone();
-          const swatch = new Float32Array(list.length);
-          list.forEach((p, n) => (swatch[n] = (Math.max(1, Math.min(8, p.swatch ?? 1)) - 1) * SWATCH_STEP));
-          geometry.setAttribute('aSwatch', new THREE.InstancedBufferAttribute(swatch, 1));
-          geometry.userData.owned = true;
-        }
-        const mesh = new THREE.InstancedMesh(geometry, part.material, list.length);
+        const mesh = new THREE.InstancedMesh(part.geometry, part.material, list.length);
         list.forEach((p, n) => mesh.setMatrixAt(n, tmpM.multiplyMatrices(this.placementMatrix(p, heightAt, place), part.local)));
         mesh.instanceMatrix.needsUpdate = true;
         mesh.computeBoundingSphere();
         mesh.receiveShadow = true;
-        if (shadows && !NO_SHADOW.has(id)) {
+        if (!NO_SHADOW.has(id)) {
           mesh.castShadow = true;
           mesh.layers.enable(SHADOW_LAYER);
         }
@@ -193,15 +158,5 @@ export class FieldKit {
       }
     }
     return { group, solids };
-  }
-
-  /** Frees a built group's own GPU data: its instance lists and the forest pieces' geometry copies. */
-  static disposeGroup(group: THREE.Group): void {
-    group.traverse((o) => {
-      const mesh = o as THREE.InstancedMesh;
-      if (!mesh.isInstancedMesh) return;
-      if (mesh.geometry.userData.owned) mesh.geometry.dispose();
-      mesh.dispose();
-    });
   }
 }

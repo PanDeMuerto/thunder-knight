@@ -268,5 +268,3 @@ army.banner|Bannière
 army.banner.note|+20 % de santé de bannière
 error.start|Le jeu n’a pas pu démarrer sur cet appareil. Essaie un autre navigateur ou mets celui-ci à jour.
 error.noSave|La progression ne peut pas être sauvegardée dans cette fenêtre.
-# 1.2.0: walk to the flag
-goFlag|Va au drapeau

@@ -1,5 +1,19 @@
 # Poki results and playtime proposals
 
+## 1.3.0's Player Fit Test (read 8 Dec 2026, through the CLI)
+
+`npx poki player-fit-tests get 92d9a5c2-35c0-41e6-8f57-6cb7aebe0b6f` (categories 77, 3, 66, so comparable with
+1.0.0 and 1.1.0): 203 s average (3m 23s) at 475 of 500 gameplays, fps 58.5 average (median 60). All four tests:
+
+| Version | What changed | Audience | Average |
+|---|---|---|---|
+| 1.0.0 | the release | categories | **4m 17s** |
+| 1.1.0 | walk to a pad, ads every 4 battles, looks for Battles 1–5, run fix | categories | 3m 52s |
+| 1.2.0 | 1.0.0 + run fix, walk to the flag, ads every 4 battles | everyone | 3m 11s |
+| 1.3.0 | 1.2.0 + skies, seasons, woods, varied soldiers | categories | 3m 23s |
+
+The owner went back to 1.0.0's game (1.4.0, 8 Dec) as the base to iterate on.
+
 ## 1.2.0's Player Fit Test (read 7 Dec 2026, through the CLI)
 
 `npx poki player-fit-tests get f4d813e8-1c4b-4944-87eb-0230569c3ccb`: 191 s average (3m 11s), median 90 s, fps 57

@@ -350,7 +350,7 @@ export class HeroModel {
     for (const a of Object.values(this.loco)) a.play().setEffectiveWeight(0);
     this.loco.idle.setEffectiveWeight(1);
     this.aim = play('1H_Ranged_Aiming', 'upper');
-    this.holdAim();
+    this.aim.play();
     this.reloadAction = play('1H_Ranged_Reload', 'upper', false);
     this.throwAction = play('Throw', 'upper', false);
     this.cheerAction = play('Cheer', 'upper', false);
@@ -413,7 +413,7 @@ export class HeroModel {
    */
   private fitGun(gun: THREE.Object3D, length: number, grip: readonly [number, number, number], ownLength: number): void {
     this.mixer.stopAllAction();
-    this.holdAim().setEffectiveWeight(1);
+    this.aim.play().setEffectiveWeight(1);
     this.loco.idle.play().setEffectiveWeight(1);
     this.mixer.update(0);
     this.root.updateMatrixWorld(true);
@@ -439,15 +439,7 @@ export class HeroModel {
 
   private restart(): void {
     for (const a of Object.values(this.loco)) a.play();
-    this.holdAim().setEffectiveWeight(1);
-  }
-
-  /** The aim clip held on its settled frame (`HERO_LOOK.aimHold`): a pose, not a loop. */
-  private holdAim(): THREE.AnimationAction {
-    const a = this.aim.play();
-    a.time = HERO_LOOK.aimHold;
-    a.paused = true;
-    return a;
+    this.aim.play().setEffectiveWeight(1);
   }
 
   /** Knocked out (falls) or up again (gets up). */

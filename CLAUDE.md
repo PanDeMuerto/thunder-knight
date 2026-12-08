@@ -84,11 +84,11 @@ Commands marked with a milestone in brackets aren't in `package.json` yet; that 
 - `npm run thumbs` renders Poki's thumbnails (two candidates, 1080 and 628 px, no HUD) and the 6 s hover video into
   `release/poki-submission/` (`-- minigun`, `ox`, `hover` for one); `node tools/qa/store-shots.mjs` the five store
   screenshots. The texts are in `docs/store-listing.md`. Both need the dev server
-- 1.2.0 review scripts (need the dev server; headless, no tabs): `node qa-output/m12/flag.mjs` checks that walking up
+- On `release/1.2.0` only (not in 1.4.0): 1.2.0 review scripts (need the dev server; headless, no tabs): `node qa-output/m12/flag.mjs` checks that walking up
   to the flag starts the next wave (computer and phone, with pictures); `node qa-output/m12/hero-run.mjs side|game`
   films the hero's run cycles; `node qa-output/m12/ads-during.mjs` checks sound, mouse and keys during ads. Poki's
   numbers and the hypotheses are in `docs/poki-results.md`
-- **Each battle's look (1.3.0):** `src/content/looks.ts` (sky, light, ground, woods per battle), `world/woods.ts` (the
+- **On `release/1.3.0` only (not in 1.4.0). Each battle's look (1.3.0):** `src/content/looks.ts` (sky, light, ground, woods per battle), `world/woods.ts` (the
   woods, hedge bushes, meadow tufts and far hills, seeded per battle), `render/stage.ts` (Binbun's sky shader, ported).
   KayKit Forest Nature pieces are `f_*` in the field kit, shipped once; a placement's `swatch` (1–8) picks the
   colourway. `npm run assets:fx` builds `public/assets/fx/flashes.png` (muzzle flash, hit star, blast ring) and
@@ -104,8 +104,8 @@ Commands marked with a milestone in brackets aren't in `package.json` yet; that 
   `npx` is a script their PowerShell won't run); on "not authenticated", ask them. The CLI can't tick the Inspector:
   `node qa-output/m12/inspector-ticks.mjs <version id>` does it in a hidden browser after its Event Log checks pass
   (Poki keeps the ticks; a fresh browser reads them back)
-- Git: GitHub `PanDeMuerto/thunder-knight` (public), `main` = the current line (1.0.0 → 1.2.0 → 1.3.0); `release/1.1.0` keeps
-  the version that was set aside. CI runs lint, test and build on every push
+- Git: GitHub `PanDeMuerto/thunder-knight` (public), `main` = the current line (1.0.0 → 1.2.0 → 1.3.0 → 1.4.0, which is
+  1.0.0's game again, 8 Dec); `release/1.1.0`, `release/1.2.0` and `release/1.3.0` keep the versions set aside. CI runs lint, test and build on every push
 - `python tools/strings/build_strings.py` writes the ten translations (`src/content/strings/<code>.ts`) from
   `tools/strings/<code>.txt` (`key|text` lines). A new English line in `en.ts` needs a line in each text file, then
   this; `npm test` checks every key and placeholder, `npm run qa:hud -- --langs=all` the layout in every language.

@@ -1,24 +1,5 @@
 import * as THREE from 'three';
-import { FX_CELL, FX_CELLS, fxTexture } from '@/render/fxAtlas';
 import type { Field } from '@/world/field';
-
-/** Glints at once (1.3.0): a hit's star on armour, a blast's ring on the ground. */
-const GLINTS = 24;
-/** A glint's look: its atlas cell, size in metres, life in seconds, colour and strength, and whether it lies flat. */
-interface GlintStyle {
-  cell: number;
-  size: number;
-  life: number;
-  color: number;
-  alpha: number;
-  flat: boolean;
-}
-const GLINT = {
-  /** A bullet glances off armour or a shield: a small white-gold star for a blink. */
-  star: { cell: FX_CELL.star, size: 0.55, life: 0.09, color: 0xfff2c0, alpha: 0.95, flat: false },
-  /** A grenade or rocket bursts: a pale ring spreading over the ground (kept faint: GDD §18.1). */
-  ring: { cell: FX_CELL.ring, size: 5.5, life: 0.38, color: 0xfff6e6, alpha: 0.55, flat: true },
-} satisfies Record<string, GlintStyle>;
 
 /** Tracers per pool; older ones are reused first. */
 const TRACERS = 24;
@@ -113,13 +94,6 @@ export class Effects {
   private readonly shells: Shell[] = [];
   private nextShell = 0;
   private readonly pointMaterial: THREE.ShaderMaterial;
-  /** Glints (1.3.0): one draw for every star and ring, each fading out over its life on the effects' own clock. */
-  private readonly glintAt: THREE.InstancedBufferAttribute;
-  private readonly glintInfo: THREE.InstancedBufferAttribute;
-  private readonly glintColor: THREE.InstancedBufferAttribute;
-  private readonly glintMaterial: THREE.ShaderMaterial;
-  private nextGlint = 0;
-  private clock = 0;
 
   constructor(private readonly field: Field) {
     // Tracers: thin boxes stretched along the shot, a pale warm yellow that reads on grass and sky alike.
@@ -201,77 +175,7 @@ export class Effects {
       });
       this.shellMesh.setMatrixAt(i, new THREE.Matrix4().makeScale(0, 0, 0));
     }
-    // Glints: quads facing the camera (stars) or lying on the ground (rings), placed and faded in the shader.
-    const quad = new THREE.PlaneGeometry(1, 1);
-    const glints = new THREE.InstancedBufferGeometry();
-    glints.index = quad.index;
-    glints.setAttribute('position', quad.attributes.position!);
-    glints.setAttribute('uv', quad.attributes.uv!);
-    this.glintAt = new THREE.InstancedBufferAttribute(new Float32Array(GLINTS * 4), 4).setUsage(THREE.DynamicDrawUsage);
-    // (cell, birth, life, flat); born long ago, so nothing shows until the first glint.
-    const info = new Float32Array(GLINTS * 4);
-    for (let i = 0; i < GLINTS; i++) info.set([0, -100, 0.1, 0], i * 4);
-    this.glintInfo = new THREE.InstancedBufferAttribute(info, 4).setUsage(THREE.DynamicDrawUsage);
-    this.glintColor = new THREE.InstancedBufferAttribute(new Float32Array(GLINTS * 4), 4).setUsage(THREE.DynamicDrawUsage);
-    glints.setAttribute('iAt', this.glintAt);
-    glints.setAttribute('iInfo', this.glintInfo);
-    glints.setAttribute('iColor', this.glintColor);
-    glints.instanceCount = GLINTS;
-    this.glintMaterial = new THREE.ShaderMaterial({
-      uniforms: { uMap: { value: fxTexture() }, uTime: { value: 0 } },
-      vertexShader: /* glsl */ `
-        attribute vec4 iAt;
-        attribute vec4 iInfo;
-        attribute vec4 iColor;
-        uniform float uTime;
-        varying vec2 vUv;
-        varying vec4 vColor;
-        void main() {
-          float age = (uTime - iInfo.y) / iInfo.z;
-          vColor = vec4(iColor.rgb, iColor.a * (1.0 - age) * (1.0 - age));
-          vUv = vec2((iInfo.x + 0.01 + uv.x * 0.98) / ${FX_CELLS.toFixed(1)}, uv.y);
-          if (age < 0.0 || age > 1.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
-          if (iInfo.w > 0.5) {
-            // A ring on the ground, spreading fast then slowing.
-            float size = iAt.w * mix(0.25, 1.0, sqrt(age));
-            gl_Position = projectionMatrix * viewMatrix * vec4(iAt.xyz + vec3(position.x, 0.0, -position.y) * size, 1.0);
-          } else {
-            // A star facing the camera, swelling a little.
-            float size = iAt.w * mix(0.75, 1.15, age);
-            vec4 mv = viewMatrix * vec4(iAt.xyz, 1.0);
-            mv.xy += position.xy * size;
-            gl_Position = projectionMatrix * mv;
-          }
-        }`,
-      fragmentShader: /* glsl */ `
-        uniform sampler2D uMap;
-        varying vec2 vUv;
-        varying vec4 vColor;
-        void main() {
-          float a = texture2D(uMap, vUv).r * vColor.a;
-          if (a < 0.01) discard;
-          gl_FragColor = vec4(vColor.rgb, a);
-        }`,
-      transparent: true,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      polygonOffset: true,
-      polygonOffsetFactor: -4,
-    });
-    const glintMesh = new THREE.Mesh(glints, this.glintMaterial);
-    glintMesh.frustumCulled = false;
-    this.group.add(this.tracerMesh, this.points, this.shellMesh, glintMesh);
-  }
-
-  /** A star or a ring (1.3.0): the next glint in the pool, born now. */
-  private glint(at: THREE.Vector3, style: GlintStyle, scale = 1): void {
-    const i = this.nextGlint;
-    this.nextGlint = (i + 1) % GLINTS;
-    this.glintAt.setXYZW(i, at.x, at.y, at.z, style.size * scale);
-    this.glintInfo.setXYZW(i, style.cell, this.clock, style.life, style.flat ? 1 : 0);
-    tmpC.setHex(style.color);
-    this.glintColor.setXYZW(i, tmpC.r, tmpC.g, tmpC.b, style.alpha);
-    this.glintAt.needsUpdate = this.glintInfo.needsUpdate = this.glintColor.needsUpdate = true;
+    this.group.add(this.tracerMesh, this.points, this.shellMesh);
   }
 
   /** Pixels per metre at 1 m, for particle sizes: call on resize with the drawing buffer height and the FOV. */
@@ -292,9 +196,6 @@ export class Effects {
   }
 
   puff(at: THREE.Vector3, style: PuffStyle, away?: THREE.Vector3): void {
-    // Sparks off armour flash a star; a blast spreads a ring over the ground (1.3.0).
-    if (style === PUFFS.spark) this.glint(at, GLINT.star, 0.85 + Math.random() * 0.3);
-    else if (style === PUFFS.blast) this.glint(tmpV.set(at.x, this.field.heightAt(at.x, at.z) + 0.06, at.z), GLINT.ring);
     tmpC.setHex(style.color);
     for (let n = 0; n < style.count; n++) {
       const i = this.nextParticle;
@@ -346,8 +247,6 @@ export class Effects {
   }
 
   update(dt: number): void {
-    this.clock += dt;
-    this.glintMaterial.uniforms.uTime!.value = this.clock;
     this.updateTracers(dt);
     this.updateParticles(dt);
     this.updateShells(dt);

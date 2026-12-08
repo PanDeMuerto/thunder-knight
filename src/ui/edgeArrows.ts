@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { el, toggle } from './dom';
 import { ICONS } from './icons';
 
-export type ArrowKind = 'banner' | 'truck' | 'squad' | 'crate' | 'flag';
+export type ArrowKind = 'banner' | 'truck' | 'squad' | 'crate';
 
 interface Arrow {
   node: HTMLElement;
@@ -84,7 +84,7 @@ export class EdgeArrows {
       a.kind = kind;
       a.node.dataset.kind = kind;
       const icon = a.node.querySelector('.edge-arrow-icon')!;
-      icon.innerHTML = kind === 'banner' || kind === 'flag' ? ICONS.flag : kind === 'truck' ? ICONS.truck : kind === 'crate' ? ICONS.crate : '';
+      icon.innerHTML = kind === 'banner' ? ICONS.flag : kind === 'truck' ? ICONS.truck : kind === 'crate' ? ICONS.crate : '';
     }
     this.used++;
     return a;

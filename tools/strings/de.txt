@@ -268,5 +268,3 @@ army.banner|Banner
 army.banner.note|+20 % Bannerleben
 error.start|Das Spiel konnte auf diesem Gerät nicht starten. Versuch einen anderen Browser oder aktualisiere diesen.
 error.noSave|In diesem Browserfenster kann der Fortschritt nicht gespeichert werden.
-# 1.2.0: walk to the flag
-goFlag|Geh zur Fahne
